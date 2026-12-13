@@ -1053,8 +1053,8 @@ $('load').addEventListener('click',run);
    Paste your Supabase Project URL and Publishable key below.
    Never put a Supabase secret/service_role key in this HTML file.
 */
-const BOB_SUPABASE_URL = 'https://wsudszemylxowjeztqgq.supabase.co';
-const BOB_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_U6w7ku4HAPU3tWtzR3zeNg_h0CbgWmc';
+const BOB_SUPABASE_URL = 'PASTE_SUPABASE_PROJECT_URL_HERE';
+const BOB_SUPABASE_PUBLISHABLE_KEY = 'PASTE_SUPABASE_PUBLISHABLE_KEY_HERE';
 let bobSupabase = null;
 let accountMode = 'login';
 let accountUser = null;
@@ -1121,9 +1121,10 @@ async function initBobAccounts(){
     else accountStatus('Аккаунт создан. Проверь почту и подтверди email, затем вернись сюда и войди.');
    }else{
     accountStatus('Выполняем вход…');
-    const {error}=await bobSupabase.auth.signInWithPassword({email,password});
+    const {data,error}=await bobSupabase.auth.signInWithPassword({email,password});
     if(error)throw error;
-    await refreshBobAccount();
+    accountStatus('Вход выполнен. Загружаем профиль…');
+    await loadBobProfile(data.user);
    }
   }catch(err){accountStatus('Ошибка: '+(err?.message||String(err)),true);}
   finally{submit.disabled=false;}
@@ -1139,22 +1140,35 @@ async function initBobAccounts(){
   if(!BOB_SUPABASE_URL.startsWith('https://')||BOB_SUPABASE_URL.includes('PASTE_')||BOB_SUPABASE_PUBLISHABLE_KEY.includes('PASTE_'))return;
   const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
   bobSupabase=createClient(BOB_SUPABASE_URL,BOB_SUPABASE_PUBLISHABLE_KEY);
-  bobSupabase.auth.onAuthStateChange((_event,session)=>{
-   if(session?.user){setTimeout(()=>refreshBobAccount(),0);}
-   else{accountUser=null;showAccountProfile(null,null);}
+  // Keep this callback synchronous and do not start another Supabase request here.
+  // The sign-in handler loads the profile after signInWithPassword resolves.
+  bobSupabase.auth.onAuthStateChange((event,session)=>{
+   accountUser=session?.user||null;
+   if(event==='SIGNED_OUT'||!session?.user){
+    accountUser=null;
+    showAccountProfile(null,null);
+   }
   });
   await refreshBobAccount();
  }catch(err){accountStatus('Не удалось подключить Supabase: '+(err?.message||String(err)),true);}
 }
+async function loadBobProfile(user){
+ if(!bobSupabase||!user)return;
+ const {data,error}=await bobSupabase.from('profiles')
+  .select('username,rating,wins,losses,draws')
+  .eq('id',user.id).single();
+ if(error)throw error;
+ showAccountProfile(data,user);
+}
 async function refreshBobAccount(){
  if(!bobSupabase)return;
  try{
+  accountStatus('Проверяем сессию…');
   const {data:{user},error:authError}=await bobSupabase.auth.getUser();
   if(authError)throw authError;
   if(!user){accountUser=null;showAccountProfile(null,null);return;}
-  const {data,error}=await bobSupabase.from('profiles').select('username,rating,wins,losses,draws').eq('id',user.id).single();
-  if(error)throw error;
-  showAccountProfile(data,user);
+  accountStatus('Загружаем профиль…');
+  await loadBobProfile(user);
  }catch(err){accountStatus('Не удалось загрузить профиль: '+(err?.message||String(err)),true);}
 }
 initBobAccounts();
