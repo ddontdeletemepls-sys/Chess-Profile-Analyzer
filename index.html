@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bob Chess 7.1.0 Beta</title>
+<title>Bob Chess 7.1.0 Beta 3 — Block 2</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--panel2:#19243a;--line:#283650;--text:#edf3ff;--muted:#91a1bb;--accent:#7c9cff;--green:#55d6a0;--red:#ff7585;--gold:#f3c969}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b2b50 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -190,6 +190,18 @@ body[data-old-choices="true"] .choice-control select{display:block}
 @media(max-width:480px){.choice-dialog{max-height:88vh}.choice-dialog-head{padding:14px}.choice-dialog-body{padding:10px}}
 
 
+
+/* Beta 3 Block 2: online lobby, clocks, history, draw offers */
+.online-lobby-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.online-lobby-options label{display:grid;gap:5px}.online-lobby-options select{width:100%;min-width:0}
+.online-check{display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-size:12px}.online-check input{width:auto;margin:2px 0 0}
+.online-draw-panel{padding:12px;border:1px solid var(--gold);border-radius:12px;background:var(--panel2)}
+.online-draw-actions{display:flex;gap:8px;margin-top:9px}.online-draw-actions button{flex:1;padding:8px}
+.online-history-item{padding:11px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);margin:8px 0}
+.online-history-item button{margin-top:8px;padding:7px 10px}
+.online-history-list{max-height:50vh;overflow:auto;margin-top:10px}
+@media(max-width:440px){.online-lobby-options{grid-template-columns:1fr}}
+
 /* Beta 3 mechanics */
 .game-square{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .game-square.drag-source{outline:3px solid #e8c65a;outline-offset:-4px;z-index:2}
@@ -252,8 +264,17 @@ body[data-old-choices="true"] .choice-control select{display:block}
 <div class="account-modal" id="onlineModal" hidden>
  <section class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="onlineTitle">
   <div class="account-head"><h2 id="onlineTitle">🌐 Онлайн-мультиплеер</h2><button type="button" class="account-close" id="onlineClose" aria-label="Закрыть">✕</button></div>
-  <p class="account-note">Создай комнату и отправь код другу или введи код комнаты, которую создал другой игрок. Для онлайн-игры нужно войти в аккаунт.</p>
-  <button type="button" id="onlineCreate" style="width:100%;background:#55d6a0;color:#071b16">＋ Создать комнату</button>
+  <p class="account-note">Создай закрытую комнату по коду или найди случайного соперника. Для онлайн-игры нужно войти в аккаунт.</p>
+  <div class="online-lobby-options">
+   <label>Режим<select id="onlineModeSelect"><option value="classic">♟️ Классика</option><option value="960">🎲 Шахматы-960</option><option value="fog">🌫️ Туман войны</option></select></label>
+   <label>Контроль времени<select id="onlineTimeSelect"><option value="60">1+0 Пуля</option><option value="180">3+0 Блиц</option><option value="600">10+0 Рапид</option><option value="0">Без таймера</option></select></label>
+   <label>Цвет<select id="onlineSideSelect"><option value="random">🎲 Случайный</option><option value="w">♔ Белыми</option><option value="b">♚ Чёрными</option></select></label>
+  </div>
+  <label class="online-check"><input id="onlineAdminMode" type="checkbox"> Админская партия — без рейтинга</label>
+  <label class="online-check muted"><input id="onlineRated" type="checkbox" disabled> Рейтинговая партия (пока отключена: нужна проверка результата и защита от подмены окончания партии)</label>
+  <button type="button" id="onlineCreate" style="width:100%;background:#55d6a0;color:#071b16">＋ Создать приватную комнату</button>
+  <button type="button" id="onlineMatchmake" style="width:100%;margin-top:8px">🎯 Найти случайного соперника</button>
+  <button type="button" id="onlineHistoryOpen" style="width:100%;margin-top:8px;background:var(--panel2);color:var(--text);border:1px solid var(--line)">📜 История онлайн-партий</button>
   <div class="account-profile" id="onlineCreatedRoom" hidden>
    <b>Комната создана. Ждём второго игрока…</b>
    <div class="rating-static" id="onlineRoomCode" style="letter-spacing:.16em;margin:8px 0">------</div>
@@ -265,6 +286,7 @@ body[data-old-choices="true"] .choice-control select{display:block}
   <div class="account-status" id="onlineStatus" role="status" aria-live="polite"></div>
  </section>
 </div>
+<div class="account-modal" id="onlineHistoryModal" hidden><section class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="onlineHistoryTitle"><div class="account-head"><h2 id="onlineHistoryTitle">📜 История онлайн-партий</h2><button type="button" class="account-close" id="onlineHistoryClose">✕</button></div><div class="account-status" id="onlineHistoryStatus"></div><div id="onlineHistoryList" class="online-history-list"></div></section></div>
 
 <div class="choice-modal" id="choiceModal" hidden>
  <section class="choice-dialog" role="dialog" aria-modal="true" aria-labelledby="choiceModalTitle">
@@ -275,7 +297,7 @@ body[data-old-choices="true"] .choice-control select{display:block}
 
 <section class="panel game-launch" id="gameLaunch">
  <div>
-  <div class="brand">BOB CHESS · VERSION 7.1.0 BETA</div><h2>Новая шахматная партия</h2>
+  <div class="brand">BOB CHESS · VERSION 7.1.0 BETA 3 · BLOCK 2</div><h2>Новая шахматная партия</h2>
   <div class="sub">Выбери соперника, силу, движок и контроль времени.</div>
   <div class="bob-card" style="margin-top:15px;max-width:390px">
    <div class="bob-avatar" id="selectedBotIcon">🐇</div><div><b id="selectedBotName">Боб</b><div class="muted" id="selectedBotDesc" style="font-size:12px">Непредсказуемый стиль</div><span class="pill">Три характера · один движок</span></div>
@@ -319,6 +341,7 @@ body[data-old-choices="true"] .choice-control select{display:block}
    <div class="bob-card"><div class="bob-avatar" id="activeBotIcon">🐇</div><div style="flex:1"><b id="activeBotName">Боб</b><div class="muted" id="bobStrengthLabel" style="font-size:12px">1200 · Stockfish</div></div><div class="clock" id="bobClock">—:—</div></div>
    <div class="clock-row"><b>Ты</b><div class="clock" id="playerClock">—:—</div></div>
    <div class="game-state" id="bobGameState">Твой ход.</div>
+   <div class="online-draw-panel" id="onlineDrawPanel" hidden><b id="onlineDrawText">Соперник предлагает ничью.</b><div class="online-draw-actions"><button type="button" id="onlineDrawAccept">Принять</button><button type="button" id="onlineDrawDecline">Отклонить</button></div></div>
    <div class="game-result" id="bobResult" hidden></div>
    <div class="game-moves"><b>Ходы</b><div id="bobMoveList" style="margin-top:8px"></div></div>
    <div class="analysis-box" id="bobThinking">Боб ждёт твоего хода.</div>
@@ -694,7 +717,7 @@ function chess960BackRank(seed=Math.floor(Math.random()*960)){
 
 // Offline-capable chess rules for Bob mode (0x88 board).
 class LocalChess {
- constructor(mode='classic'){this.variant=mode;const back=mode==='960'?chess960BackRank(): 'rnbqkbnr';this.s={b:Array(128).fill('.'),t:1,c:15,ep:-1,half:0,full:1,cr:mode==='960'?{w:{king:back.indexOf('k'),qRook:back.indexOf('r'),kRook:back.lastIndexOf('r')},b:{king:back.indexOf('k'),qRook:back.indexOf('r'),kRook:back.lastIndexOf('r')}}:null};const rows=[back.toLowerCase(),'pppppppp','........','........','........','........','PPPPPPPP',back.toUpperCase()];rows.forEach((row,r)=>[...row].forEach((p,c)=>this.s.b[r*16+c]=p));this.hist=[];this.reps={};this._remember();}
+ constructor(mode='classic',seed=undefined){this.variant=mode;const back=mode==='960'?chess960BackRank(seed===undefined?Math.floor(Math.random()*960):seed): 'rnbqkbnr';this.s={b:Array(128).fill('.'),t:1,c:15,ep:-1,half:0,full:1,cr:mode==='960'?{w:{king:back.indexOf('k'),qRook:back.indexOf('r'),kRook:back.lastIndexOf('r')},b:{king:back.indexOf('k'),qRook:back.indexOf('r'),kRook:back.lastIndexOf('r')}}:null};const rows=[back.toLowerCase(),'pppppppp','........','........','........','........','PPPPPPPP',back.toUpperCase()];rows.forEach((row,r)=>[...row].forEach((p,c)=>this.s.b[r*16+c]=p));this.hist=[];this.reps={};this._remember();}
  _on(i){return i>=0&&i<128&&!(i&0x88)}
  _side(p){return p==='.'?0:p===p.toUpperCase()?1:-1}
  _sq(i){return 'abcdefgh'[i&7]+(8-(i>>4))}
@@ -783,6 +806,7 @@ let activeBot='bob',trainerMode=false,adminMode=false,engineRequestId=0;
 let gameMode='classic';
 let onlineMode=false,onlineRoom=null,onlineChannel=null,onlineLastPly=0,onlinePendingPly=null,onlineMovePending=false,onlineStartedRoomId=null,onlineApplyingRemote=false,onlineApplyingFinish=false,onlineFinishSent=false,onlineOpponentName='Соперник';
 let onlineMoveQueue=Promise.resolve(),onlineSyncPromise=null;
+let onlineClockInterval=null,onlineOpponentRating=null,onlineInitialTimeMs=0,onlineLastClockSync=0,onlineIsMatchmaking=false,onlineHistoryMode='classic';
 const pieces2d={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
 function setTheme(theme){document.body.dataset.theme=theme;try{localStorage.setItem('kyroxTheme',theme);}catch(e){}}
 function setInterfaceTheme(name){if(!['normal','newyear','halloween'].includes(name))name='normal';document.body.dataset.interface=name;if(window.__kyroxAudioReady)musicStep=0;const fx=$('seasonFx');if(fx){fx.innerHTML='';const count=name==='newyear'?34:name==='halloween'?12:0;for(let i=0;i<count;i++){const el=document.createElement('span');el.className='particle';el.textContent=name==='newyear'?(i%4===0?'❄':'✻'):'🦇';el.style.setProperty('--x',(Math.random()*100)+'%');el.style.setProperty('--size',(name==='newyear'?9+Math.random()*15:17+Math.random()*17)+'px');el.style.setProperty('--opacity',(.35+Math.random()*.55).toFixed(2));el.style.setProperty('--duration',(name==='newyear'?8+Math.random()*12:12+Math.random()*14)+'s');el.style.setProperty('--delay',(-Math.random()*22)+'s');el.style.setProperty('--drift',(Math.random()*100-50)+'px');fx.appendChild(el);}}try{localStorage.setItem('kyroxInterface',name);}catch(e){}}
@@ -944,6 +968,7 @@ function formatTimeControl(){if(bobTimeSeconds===0)return'Без таймера'
 function formatClock(s){if(!bobClockEnabled)return'∞';s=Math.max(0,s);if(s>=3600){const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;}const m=Math.floor(s/60),sec=s%60;return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;}
 function stopBobClock(){if(bobTimer){clearInterval(bobTimer);bobTimer=null;}bobRunning=false;}
 function updateClocks(){
+ if(onlineMode){updateOnlineClockDisplay();return;}
  $('playerClock').textContent=formatClock(bobPlayerSeconds);$('bobClock').textContent=formatClock(bobBotSeconds);
  const playerTurn=bobGame&&bobGame.turn()===bobSide;
  $('playerClock').classList.toggle('active',playerTurn&&!bobGameOver);$('bobClock').classList.toggle('active',!playerTurn&&!bobGameOver);
@@ -989,7 +1014,7 @@ function renderBobBoard(){
   const last=bobLastMove&&(square===bobLastMove.from||square===bobLastMove.to);
   const target=legalTo.has(square),castleTarget=shownMoves.some(m=>m.to===square&&m.flags==='k'),capture=target&&!!piece&&!castleTarget,visible=gameMode!=='fog'||fogVisible.has(square),shownPiece=visible?piece:null;
   const kingSquare=piece?.type==='k',resultMark=bobGameOver?(bobWinnerColor===null?'1/2':(bobWinnerColor===piece?.color?'👑':'🗡️')):'';
-  const resultClass=bobGameOver?(bobWinnerColor===null?'result-draw':piece?.type==='k'?(piece.color===bobWinnerColor?'result-win':'result-loss'):''):'';
+  const resultClass=bobGameOver&&kingSquare?(bobWinnerColor===null?'result-draw':(piece.color===bobWinnerColor?'result-win':'result-loss')):'';
   const premoveMark=bobPremove&&(square===bobPremove.from||square===bobPremove.to);
   rows+=`<div class="game-square ${((r+c)%2===0)?'light':'dark'} ${!visible?'fogged':''} ${selected?'selected':''} ${last?(square===bobLastMove.from?'last-from':'last-to'):''} ${target&&visible?(capture?'capture':'legal'):''} ${resultClass}" data-square="${square}" role="button" aria-label="${visible?square+' открыта': 'Клетка в тумане'}">
    ${!visible?'<span class="fog-mask">🌫️</span>':shownPiece?`<span class="game-piece ${shownPiece.color==='b'?'piece-black':'piece-white'}" style="color:${shownPiece.color==='w'?'#fffdf4':'#191b20'}">${pieces2d[shownPiece.color][shownPiece.type]}</span>`:''}
@@ -1209,8 +1234,8 @@ function newBobGame(){
 }
 const achievementBots=[['bob','Боб'],['fischer','Фишер'],['turk','Механический Турок'],['ducky','Дакки'],['kitty','Китти'],['snowy','Сноуи'],['eko','Еко'],['astra','Астра'],['enpassant','En Passant'],['hikaru','Хикару'],['magnus','Магнус'],['hikaruX','Хикару X'],['magnusX','Магнус X']];
 function getAchievements(){try{return JSON.parse(localStorage.getItem('bobAchievements')||'{}')}catch(_){return {}}}
-function awardBotAchievements(){const data=getAchievements(),high=bobElo>=2000||['hikaru','magnus','astra','kitty'].includes(activeBot),max=bobElo>=2800||['hikaru','magnus','astra','kitty'].includes(activeBot);if(high)data[activeBot+':high']=true;if(max)data[activeBot+':max']=true;try{localStorage.setItem('bobAchievements',JSON.stringify(data))}catch(_){} }
-function renderAchievements(){const data=getAchievements(),all=achievementBots.flatMap(([id,name])=>[{id:id+':high',name:`Победа над ${name} на высокой сложности`,icon:'⭐'},{id:id+':max',name:`Победа над ${name} на максимальной сложности`,icon:'🏆'}]);const done=all.filter(a=>data[a.id]).length;$('achievementsSummary').textContent=`Получено ${done} из ${all.length} достижений · сохраняются в этом браузере.`;$('achievementsList').innerHTML=all.map(a=>`<div class="achievement-row ${data[a.id]?'':'locked'}"><span class="achievement-icon">${data[a.id]?a.icon:'🔒'}</span><div><b>${a.name}</b><div class="muted" style="font-size:11px">${data[a.id]?'Получено':'Пока не получено'}</div></div></div>`).join('');}
+function awardBotAchievements(){const data=getAchievements(),exceptions=['magnus','turk','kitty','ducky','hikaru'];if(exceptions.includes(activeBot)){data[activeBot+':win']=true;}else{const high=bobElo>=2000||['astra'].includes(activeBot),max=bobElo>=2800||['astra'].includes(activeBot);if(high)data[activeBot+':high']=true;if(max)data[activeBot+':max']=true;}try{localStorage.setItem('bobAchievements',JSON.stringify(data))}catch(_){} }
+function renderAchievements(){const data=getAchievements(),exceptions=['magnus','turk','kitty','ducky','hikaru'],all=achievementBots.flatMap(([id,name])=>exceptions.includes(id)?[{id:id+':win',name:`Победа над ${name}`,icon:'🏅'}]:[{id:id+':high',name:`Победа над ${name} на высокой сложности`,icon:'⭐'},{id:id+':max',name:`Победа над ${name} на максимальной сложности`,icon:'🏆'}]);const done=all.filter(a=>data[a.id]).length;$('achievementsSummary').textContent=`Получено ${done} из ${all.length} достижений · сохраняются в этом браузере.`;$('achievementsList').innerHTML=all.map(a=>`<div class="achievement-row ${data[a.id]?'':'locked'}"><span class="achievement-icon">${data[a.id]?a.icon:'🔒'}</span><div><b>${a.name}</b><div class="muted" style="font-size:11px">${data[a.id]?'Получено':'Пока не получено'}</div></div></div>`).join('');}
 $('achievementsOpen').addEventListener('click',()=>{$('menuPop').hidden=true;renderAchievements();$('achievementsModal').hidden=false;});$('achievementsClose').addEventListener('click',()=>$('achievementsModal').hidden=true);$('achievementsModal').addEventListener('click',e=>{if(e.target===$('achievementsModal'))$('achievementsModal').hidden=true;});
 $('hintMove').addEventListener('click',hintBestMove);
 $('startBobGame').addEventListener('click',()=>{
@@ -1223,7 +1248,7 @@ $('backToSetup').addEventListener('click',async()=>{if(onlineMode){if(!bobGameOv
 $('resignGame').addEventListener('click',()=>{if(bobGameOver)return;if(onlineMode){if(confirm('Сдаться в этой онлайн-партии?'))resignOnlineGame();}else if(confirm('Сдаться в этой партии?'))finishBobGame(`Ты сдался. ${currentBotName()} победил.`,'loss');});
 $('offerDraw').addEventListener('click',async()=>{
  if(bobGameOver||!bobGame)return;
- if(onlineMode){alert('Предложения ничьей появятся в следующем обновлении мультиплеера.');return;}
+ if(onlineMode){offerOnlineDraw();return;}
  $('bobThinking').textContent='Ты предложил ничью. '+currentBotName()+' оценивает позицию…';
  try{
   let score=null;
@@ -1368,27 +1393,31 @@ async function refreshBobAccount(){
 }
 initBobAccounts();
 
-/* ================= BOB CHESS 7.1.0 BETA: ONLINE MULTIPLAYER =================
-   Classic chess only in this beta. Moves are synchronized through Supabase.
-   This is an unranked public beta: the browser validates legal moves locally;
-   do not use these games for ratings or competitive results yet.
+/* ================= BOB CHESS 7.1.0 BETA 3: ONLINE MULTIPLAYER =================
+   Supports classic, Chess960 and Fog of War rooms, lobby options, clocks,
+   draw offers, reconnect, history and public matchmaking. Every submitted
+   move is replayed and validated by the bob-validate-move Edge Function.
+   Ratings remain disabled until game-result validation is also server-authoritative.
 */
 function onlineStatus(message,isError=false){const el=$('onlineStatus');if(!el)return;el.textContent=message;el.classList.toggle('bad',!!isError);el.classList.toggle('good',!isError);}
 function onlineProfileName(){return accountUser?.user_metadata?.username||accountUser?.email?.split('@')[0]||'Игрок';}
 function openOnlineModal(){ $('menuPop').hidden=true;$('onlineModal').hidden=false;onlineStatus(accountUser?'Готов к созданию или подключению комнаты.':'Сначала войди в аккаунт Bob Chess.',!accountUser); }
 function cleanupOnlineSubscription(){if(onlineChannel&&bobSupabase){try{bobSupabase.removeChannel(onlineChannel);}catch(_){}}onlineChannel=null;}
-function cleanupOnlineSession(){cleanupOnlineSubscription();onlineMode=false;onlineRoom=null;onlineLastPly=0;onlinePendingPly=null;onlineMovePending=false;onlineStartedRoomId=null;onlineApplyingRemote=false;onlineApplyingFinish=false;onlineFinishSent=false;onlineMoveQueue=Promise.resolve();onlineSyncPromise=null;}
+function cleanupOnlineSession(){cleanupOnlineSubscription();stopOnlineClock();onlineMode=false;onlineRoom=null;onlineLastPly=0;onlinePendingPly=null;onlineMovePending=false;onlineStartedRoomId=null;onlineApplyingRemote=false;onlineApplyingFinish=false;onlineFinishSent=false;onlineMoveQueue=Promise.resolve();onlineSyncPromise=null;}
+function selectedOnlineLobby(){
+ const game_mode=$('onlineModeSelect').value,time_control_seconds=Number($('onlineTimeSelect').value),preferred_color=$('onlineSideSelect').value,admin_mode=$('onlineAdminMode').checked;
+ return {game_mode,time_control_seconds,preferred_color,admin_mode,rating_enabled:false};
+}
 async function createOnlineRoom(){
  if(!bobSupabase||!accountUser){onlineStatus('Для мультиплеера нужно войти в аккаунт.',true);return;}
  const btn=$('onlineCreate');btn.disabled=true;onlineStatus('Создаём комнату…');
  try{
-  cleanupOnlineSession();
-  const {data,error}=await bobSupabase.rpc('bob_create_room');if(error)throw error;
+  cleanupOnlineSession();const opts=selectedOnlineLobby();
+  const {data,error}=await bobSupabase.rpc('bob_create_room_v2',{p_preferred_color:opts.preferred_color,p_game_mode:opts.game_mode,p_time_control_seconds:opts.time_control_seconds,p_rating_enabled:false,p_admin_mode:opts.admin_mode,p_is_public:false});if(error)throw error;
   const room=Array.isArray(data)?data[0]:data;if(!room?.room_id||!room?.room_code)throw new Error('Supabase не вернул код комнаты.');
-  onlineRoom={id:room.room_id,code:room.room_code,host_id:accountUser.id,guest_id:null,status:'waiting',player_color:'w'};
+  onlineRoom={...room,id:room.room_id,code:room.room_code,host_id:accountUser.id,guest_id:null,status:'waiting',player_color:room.host_color||'w',game_mode:opts.game_mode,mode_seed:room.mode_seed,time_control_seconds:opts.time_control_seconds,admin_mode:opts.admin_mode};
   $('onlineRoomCode').textContent=room.room_code;$('onlineCreatedRoom').hidden=false;
-  onlineStatus('Комната создана. Отправь код другу — игра начнётся после его подключения.');
-  subscribeOnlineRoom(room.room_id);
+  onlineStatus('Комната создана. Отправь код другу — настройки партии уже сохранены.');subscribeOnlineRoom(room.room_id);
  }catch(e){onlineStatus('Не удалось создать комнату: '+(e?.message||String(e)),true);}
  finally{btn.disabled=false;}
 }
@@ -1397,10 +1426,9 @@ async function joinOnlineRoom(){
  const code=$('onlineJoinCode').value.trim().toUpperCase();if(!/^[A-F0-9]{6}$/.test(code)){onlineStatus('Введи шестизначный код комнаты.',true);return;}
  const btn=$('onlineJoin');btn.disabled=true;onlineStatus('Ищем комнату…');
  try{
-  cleanupOnlineSession();
-  const {data,error}=await bobSupabase.rpc('bob_join_room',{p_code:code});if(error)throw error;
+  cleanupOnlineSession();const {data,error}=await bobSupabase.rpc('bob_join_room_v2',{p_code:code});if(error)throw error;
   const room=Array.isArray(data)?data[0]:data;if(!room?.room_id||!['w','b'].includes(room.player_color))throw new Error('Не удалось подключиться к комнате.');if(room.status==='finished')throw new Error('Эта партия уже завершена.');
-  onlineRoom={id:room.room_id,code,host_id:room.host_id,guest_id:room.guest_id,status:room.status,player_color:room.player_color};
+  onlineRoom={...room,id:room.room_id,code,player_color:room.player_color};
   $('onlineModal').hidden=true;subscribeOnlineRoom(room.room_id);
   if(room.status==='active'){startOnlineGame(room.player_color);await syncOnlineMoves();}
   else{$('onlineCreatedRoom').hidden=false;$('onlineRoomCode').textContent=code;onlineStatus('Ты вернулся в свою комнату. Ждём второго игрока…');}
@@ -1426,7 +1454,7 @@ function subscribeOnlineRoom(roomId){
 }
 function handleOnlineRoomUpdate(room){
  if(!room||!onlineRoom||room.id!==onlineRoom.id)return;
- onlineRoom={...onlineRoom,...room};
+ onlineRoom={...onlineRoom,...room};updateOnlineOpponentDisplay();syncOnlineClockFromRoom();renderOnlineDrawOffer();
  if(room.status==='active'&&!onlineStartedRoomId){
   const myColor=room.host_id===accountUser?.id?'w':room.guest_id===accountUser?.id?'b':null;
   if(myColor){$('onlineModal').hidden=true;startOnlineGame(myColor);}
@@ -1441,26 +1469,42 @@ function handleOnlineRoomUpdate(room){
 }
 function startOnlineGame(color){
  if(!onlineRoom||onlineStartedRoomId===onlineRoom.id)return;
- onlineStartedRoomId=onlineRoom.id;onlineMode=true;gameMode='classic';activeBot='online';bobSide=color;trainerMode=false;adminMode=false;bobClockEnabled=false;bobTimeSeconds=0;bobPlayerSeconds=0;bobBotSeconds=0;
- bobGame=new LocalChess('classic');bobLastMove=null;bobSelected=null;bobArrows=[];bobGameOver=false;bobThinking=false;bobPremove=null;bobWinnerColor=null;onlineLastPly=0;onlinePendingPly=null;onlineMovePending=false;onlineFinishSent=false;
- $('bobResult').hidden=true;$('bobResult').textContent='';$('activeBotIcon').textContent='🌐';$('activeBotName').textContent='Соперник';$('bobStrengthLabel').textContent='Онлайн · классические шахматы';$('hintMove').hidden=true;$('offerDraw').hidden=true;$('resignGame').hidden=false;
- $('bobGameMeta').textContent='Онлайн · Классика · '+(color==='w'?'Ты белыми':'Ты чёрными')+' · Без таймера';
- $('onlineGameStatus').hidden=false;$('onlineGameStatus').textContent='Комната '+onlineRoom.code+' · '+(color==='w'?'Ты играешь белыми':'Ты играешь чёрными');
+ onlineStartedRoomId=onlineRoom.id;onlineMode=true;gameMode=onlineRoom.game_mode||'classic';activeBot='online';bobSide=color;trainerMode=false;adminMode=false;onlineInitialTimeMs=Number(onlineRoom.time_control_seconds||0)*1000;bobClockEnabled=onlineInitialTimeMs>0;bobTimeSeconds=Number(onlineRoom.time_control_seconds||0);bobPlayerSeconds=bobTimeSeconds;bobBotSeconds=bobTimeSeconds;
+ bobGame=new LocalChess(gameMode==='960'?'960':'classic',onlineRoom.mode_seed);bobLastMove=null;bobSelected=null;bobArrows=[];bobGameOver=false;bobThinking=false;bobPremove=null;bobWinnerColor=null;onlineLastPly=0;onlinePendingPly=null;onlineMovePending=false;onlineFinishSent=false;
+ $('bobResult').hidden=true;$('bobResult').textContent='';$('activeBotIcon').textContent='🌐';$('activeBotName').textContent='Соперник';$('bobStrengthLabel').textContent='Онлайн';$('hintMove').hidden=true;$('offerDraw').hidden=false;$('resignGame').hidden=false;
+ $('bobGameMeta').textContent='Онлайн · '+({classic:'Классика','960':'Шахматы-960',fog:'Туман войны'}[gameMode]||'Классика')+' · '+(color==='w'?'Ты белыми':'Ты чёрными')+' · '+(bobClockEnabled?`${bobTimeSeconds/60} мин`:'Без таймера')+(onlineRoom.admin_mode?' · Админская партия (без рейтинга)':'');$('fogNote').hidden=gameMode!=='fog';
+ $('onlineGameStatus').hidden=false;$('onlineGameStatus').textContent='Комната '+onlineRoom.code+' · '+(color==='w'?'Ты играешь белыми':'Ты играешь чёрными');updateOnlineOpponentDisplay();syncOnlineClockFromRoom();renderOnlineDrawOffer();startOnlineClock();
  $('bobThinking').textContent=color==='w'?'Ты начинаешь. Ждём ход соперника после твоего первого хода.':'Ожидаем первый ход белых…';
  $('bobGameState').textContent=color==='w'?'Твой ход.':'Ожидаем ход соперника…';
  $('backToSetup').textContent='Выйти из партии';$('gameLaunch').hidden=true;$('bobGame').hidden=false;setMusicMode('game');renderBobBoard();updateClocks();
 }
+function stopOnlineClock(){if(onlineClockInterval){clearInterval(onlineClockInterval);onlineClockInterval=null;}}
+function syncOnlineClockFromRoom(){if(!onlineRoom)return;onlineLastClockSync=Date.now();if(Number.isFinite(Number(onlineRoom.white_time_ms)))bobPlayerSeconds=Number(onlineRoom[bobSide==='w'?'white_time_ms':'black_time_ms']||0)/1000;if(Number.isFinite(Number(onlineRoom.black_time_ms)))bobBotSeconds=Number(onlineRoom[bobSide==='w'?'black_time_ms':'white_time_ms']||0)/1000;updateClocks();}
+function updateOnlineClockDisplay(){if(!onlineMode||!onlineRoom||!bobGame)return;let w=Number(onlineRoom.white_time_ms||0),b=Number(onlineRoom.black_time_ms||0);const started=onlineRoom.clock_started_at?Date.parse(onlineRoom.clock_started_at):NaN;if(Number.isFinite(started)&&onlineRoom.status==='active'&&bobClockEnabled){const elapsed=Math.max(0,Date.now()-started);if(onlineRoom.current_turn==='w')w=Math.max(0,w-elapsed);else b=Math.max(0,b-elapsed);}const me=bobSide==='w'?w:b,opp=bobSide==='w'?b:w;$('playerClock').textContent=bobClockEnabled?formatClock(Math.ceil(me/1000)):'∞';$('bobClock').textContent=bobClockEnabled?formatClock(Math.ceil(opp/1000)):'∞';const myTurn=bobGame.turn()===bobSide;$('playerClock').classList.toggle('active',myTurn&&!bobGameOver);$('bobClock').classList.toggle('active',!myTurn&&!bobGameOver);if(bobClockEnabled&&Math.min(w,b)<=0&&onlineRoom.status==='active'&&!bobGameOver)claimOnlineTimeout();}
+function startOnlineClock(){stopOnlineClock();if(!bobClockEnabled){updateOnlineClockDisplay();return;}onlineClockInterval=setInterval(updateOnlineClockDisplay,250);updateOnlineClockDisplay();}
+async function claimOnlineTimeout(){if(!onlineMode||!onlineRoom||onlineRoom._claimingTimeout)return;onlineRoom._claimingTimeout=true;try{const {data,error}=await bobSupabase.rpc('bob_claim_timeout_v2',{p_room_id:onlineRoom.id});if(error)throw error;const r=Array.isArray(data)?data[0]:data;if(r?.status==='finished')handleOnlineRoomUpdate({...onlineRoom,...r});}catch(e){onlineStatus('Не удалось подтвердить окончание времени: '+e.message,true);}finally{if(onlineRoom)onlineRoom._claimingTimeout=false;}}
+function updateOnlineOpponentDisplay(){if(!onlineRoom||!accountUser)return;const myColor=onlineRoom.player_color||bobSide,oppColor=myColor==='w'?'b':'w',name=onlineRoom[oppColor==='w'?'white_name':'black_name']||'Соперник',rating=onlineRoom[oppColor==='w'?'white_rating':'black_rating'];onlineOpponentName=name;onlineOpponentRating=rating??null;$('activeBotName').textContent=name;$('bobStrengthLabel').textContent='Онлайн'+(rating!==null&&rating!==undefined?' · рейтинг '+rating:' · рейтинг не указан');}
+function renderOnlineDrawOffer(){const panel=$('onlineDrawPanel');if(!panel)return;const from=onlineRoom?.draw_offer_by;if(!onlineMode||!from||from===accountUser?.id||bobGameOver){panel.hidden=true;return;}panel.hidden=false;$('onlineDrawText').textContent=(onlineOpponentName||'Соперник')+' предлагает ничью.';}
+async function offerOnlineDraw(){if(!onlineMode||!onlineRoom||bobGameOver)return;try{const {error}=await bobSupabase.rpc('bob_offer_draw_v2',{p_room_id:onlineRoom.id});if(error)throw error;$('bobThinking').textContent='Предложение ничьей отправлено сопернику.';}catch(e){onlineStatus('Не удалось предложить ничью: '+e.message,true);}}
+async function respondOnlineDraw(accept){if(!onlineMode||!onlineRoom)return;try{const {data,error}=await bobSupabase.rpc('bob_respond_draw_v2',{p_room_id:onlineRoom.id,p_accept:accept});if(error)throw error;$('onlineDrawPanel').hidden=true;if(accept){onlineApplyingFinish=true;finishBobGame('Соперники согласились на ничью.','draw');onlineApplyingFinish=false;}else $('bobThinking').textContent='Ты отклонил предложение ничьей.';}catch(e){onlineStatus('Не удалось ответить на предложение: '+e.message,true);}}
+async function findRandomOpponent(){if(!bobSupabase||!accountUser){onlineStatus('Для мультиплеера нужно войти в аккаунт.',true);return;}const btn=$('onlineMatchmake');btn.disabled=true;onlineStatus('Ищем соперника с такими же настройками…');try{cleanupOnlineSession();const o=selectedOnlineLobby();const {data,error}=await bobSupabase.rpc('bob_matchmake_v2',{p_game_mode:o.game_mode,p_time_control_seconds:o.time_control_seconds,p_preferred_color:o.preferred_color,p_admin_mode:o.admin_mode});if(error)throw error;const r=Array.isArray(data)?data[0]:data;if(!r?.room_id)throw new Error('Не удалось создать или найти комнату.');onlineRoom={...r,id:r.room_id,code:r.room_code,player_color:r.player_color,game_mode:r.game_mode,mode_seed:r.mode_seed,time_control_seconds:r.time_control_seconds,admin_mode:o.admin_mode};$('onlineModal').hidden=true;subscribeOnlineRoom(r.room_id);if(r.status==='active'){startOnlineGame(r.player_color);await syncOnlineMoves();}else{onlineStatus('Ты в очереди. Как только найдётся соперник, партия начнётся автоматически.');}}catch(e){onlineStatus('Поиск не удался: '+e.message,true);}finally{btn.disabled=false;}}
+async function loadOnlineHistory(){if(!bobSupabase||!accountUser)return;const el=$('onlineHistoryList');el.innerHTML='<div class="muted">Загружаем историю…</div>';try{const {data,error}=await bobSupabase.from('bob_rooms').select('id,code,status,result,created_at,host_id,guest_id,white_name,black_name,game_mode,time_control_seconds').or(`host_id.eq.${accountUser.id},guest_id.eq.${accountUser.id}`).order('created_at',{ascending:false}).limit(30);if(error)throw error;if(!data?.length){el.innerHTML='<div class="muted">Онлайн-партий пока нет.</div>';return;}el.innerHTML=data.map(r=>{const opponent=r.host_id===accountUser.id?(r.black_name||'Соперник'):(r.white_name||'Соперник');const outcome=r.status==='waiting'?'Ожидает игрока':r.result==='draw'?'Ничья':(r.result==='white_win'&&r.host_id===accountUser.id)||(r.result==='black_win'&&r.guest_id===accountUser.id)?'Победа':'Поражение';return `<div class="online-history-item"><b>${esc(opponent)}</b><div class="muted">${new Date(r.created_at).toLocaleString('ru-RU')} · ${esc(r.code)} · ${esc(r.game_mode||'classic')} · ${esc(outcome)}</div><button type="button" data-history-room="${r.id}">Показать ходы</button></div>`;}).join('');el.querySelectorAll('[data-history-room]').forEach(b=>b.addEventListener('click',()=>showOnlineHistoryMoves(b.dataset.historyRoom)));}catch(e){el.innerHTML='<div class="bad">Не удалось загрузить историю: '+esc(e.message)+'</div>';}}
+async function showOnlineHistoryMoves(roomId){const el=$('onlineHistoryList');try{const {data,error}=await bobSupabase.from('bob_moves').select('ply,from_square,to_square,promotion,san').eq('room_id',roomId).order('ply',{ascending:true});if(error)throw error;const moves=(data||[]).map((m,i)=>`${Math.floor(i/2)+1}${i%2===0?'.':'…'} ${m.san||m.from_square+'–'+m.to_square}`).join('   ');const {data:room,error:roomError}=await bobSupabase.from('bob_rooms').select('game_mode,mode_seed').eq('id',roomId).single();if(roomError)throw roomError;onlineHistoryMode=room?.game_mode||'classic';el.innerHTML=`<button type="button" id="onlineHistoryBack">← К списку партий</button><div class="online-history-item"><b>Запись ходов</b><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(moves||'Ходов пока нет.')}</p>${onlineHistoryMode==='960'?'<div class="muted">Stockfish-разбор Chess960 пока недоступен.</div>':'<button type="button" id="onlineHistoryAnalyze">🔎 Анализировать Stockfish</button><div id="onlineHistoryAnalysis" class="muted" style="margin-top:8px"></div>'}</div>`;$('onlineHistoryBack').addEventListener('click',loadOnlineHistory);if($('onlineHistoryAnalyze'))$('onlineHistoryAnalyze').addEventListener('click',()=>analyzeOnlineHistory(roomId));}catch(e){el.innerHTML='<div class="bad">Ошибка: '+esc(e.message)+'</div>';}}
+
+async function analyzeOnlineHistory(roomId){const button=$('onlineHistoryAnalyze'),out=$('onlineHistoryAnalysis');if(!button||!out)return;button.disabled=true;out.textContent='Загружаем ходы и запускаем Stockfish…';try{const {data,error}=await bobSupabase.from('bob_moves').select('from_square,to_square,promotion,san').eq('room_id',roomId).order('ply',{ascending:true});if(error)throw error;const chess=new Chess();const rows=[];await initEngine();for(let i=0;i<(data||[]).length;i++){out.textContent=`Анализ: ${i+1} из ${data.length}…`;const row=data[i],beforeFen=chess.fen(),before=await engineSearch(beforeFen,8);const move=chess.move({from:row.from_square,to:row.to_square,promotion:row.promotion||'q'});if(!move)throw new Error(`Не удалось воспроизвести ход ${i+1}.`);const after=await engineSearch(chess.fen(),8);const loss=Math.max(0,Math.round(before.cp+after.cp));const label=loss>=250?'Зевок':loss>=100?'Ошибка':loss>=45?'Неточность':'Хорошо';rows.push({ply:i+1,san:move.san,loss,label});}out.innerHTML='<b>Результаты анализа</b><div class="analysis-table-wrap"><table class="analysis-table"><thead><tr><th>№</th><th>Ход</th><th>Потеря оценки</th><th>Оценка</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${r.ply}</td><td>${esc(r.san)}</td><td>${r.loss} cp</td><td>${esc(r.label)}</td></tr>`).join('')+'</tbody></table></div><div class="muted">Оценка Stockfish на глубине 8. Это ориентировочный разбор, а не официальный рейтинг точности.</div>';}catch(e){out.textContent='Не удалось проанализировать партию: '+e.message;}finally{button.disabled=false;}}
+
 async function submitOnlineMove(move){
  if(!onlineMode||!onlineRoom||!accountUser)return;
  const ply=onlineLastPly+1;onlinePendingPly=ply;onlineMovePending=true;$('bobGameState').textContent='Отправляем ход сопернику…';renderBobBoard();
  const sendStarted=performance.now();
  try{
-  const {data,error}=await bobSupabase.rpc('bob_submit_move',{p_room_id:onlineRoom.id,p_expected_ply:ply,p_from:move.from,p_to:move.to,p_promotion:move.promotion||'q',p_san:move.san||''});
-  if(error)throw error;
+  const {data,error}=await bobSupabase.functions.invoke('bob-validate-move',{body:{room_id:onlineRoom.id,expected_ply:ply,from:move.from,to:move.to,promotion:move.promotion||'q'}});
+  if(error)throw error;const accepted=Array.isArray(data)?data[0]:data;if(!accepted||Number(accepted.accepted_ply)<0)throw new Error('Время на твоих часах закончилось.');
+  onlineRoom={...onlineRoom,white_time_ms:accepted.white_time_ms,black_time_ms:accepted.black_time_ms,clock_started_at:accepted.clock_started_at,current_turn:accepted.current_turn};syncOnlineClockFromRoom();
   onlineLastPly=Math.max(onlineLastPly,ply);onlinePendingPly=null;onlineMovePending=false;
   const serverMs=Math.round(performance.now()-sendStarted);
   $('onlineGameStatus').textContent='Комната '+onlineRoom.code+' · сервер принял ход ('+serverMs+' мс)';renderBobBoard();
- }catch(e){onlinePendingPly=null;onlineMovePending=false;await rebuildOnlineBoardFromServer();onlineStatus('Ход не принят сервером: '+e.message,true);$('bobGameState').textContent='Ход не отправлен. Проверь соединение и попробуй снова.';}
+ }catch(e){onlinePendingPly=null;onlineMovePending=false;await rebuildOnlineBoardFromServer();onlineStatus('Ход не принят сервером: '+e.message,true);$('bobThinking').textContent='Сервер отклонил ход: '+e.message;$('bobGameState').textContent='Ход не принят. Проверь позицию и соединение.';}
 }
 async function applyOnlineMoveRow(row){
  if(!onlineMode||!onlineRoom||!row)return;
@@ -1478,7 +1522,7 @@ async function applyOnlineMoveRow(row){
  }
  const played=bobGame.move({from:row.from_square,to:row.to_square,promotion:row.promotion||'q'});
  if(!played)throw new Error('Получен недопустимый ход '+row.from_square+'–'+row.to_square+'.');
- onlineLastPly=ply;bobLastMove=played;playMoveSound(played);renderBobBoard();
+ onlineLastPly=ply;bobLastMove=played;playMoveSound(played);if(onlineRoom){onlineRoom.current_turn=bobGame.turn();}renderBobBoard();
  await afterBobMove(false,played);
 }
 function queueOnlineMove(row){
@@ -1513,7 +1557,7 @@ async function syncOnlineMoves(){
 async function rebuildOnlineBoardFromServer(){
  if(!onlineRoom||!bobSupabase)return;
  const {data,error}=await bobSupabase.from('bob_moves').select('ply,from_square,to_square,promotion').eq('room_id',onlineRoom.id).order('ply',{ascending:true});if(error)throw error;
- bobGame=new LocalChess('classic');bobLastMove=null;onlineLastPly=0;
+ bobGame=new LocalChess(onlineRoom.game_mode==='960'?'960':'classic',onlineRoom.mode_seed);bobLastMove=null;onlineLastPly=0;
  for(const row of data||[]){const m=bobGame.move({from:row.from_square,to:row.to_square,promotion:row.promotion||'q'});if(!m)throw new Error('Не удалось восстановить историю партии.');bobLastMove=m;onlineLastPly=row.ply;}
  renderBobBoard();
 }
@@ -1532,6 +1576,12 @@ $('onlineClose').addEventListener('click',()=>$('onlineModal').hidden=true);
 $('onlineModal').addEventListener('click',e=>{if(e.target===$('onlineModal'))$('onlineModal').hidden=true;});
 $('onlineCreate').addEventListener('click',createOnlineRoom);
 $('onlineJoin').addEventListener('click',joinOnlineRoom);
+$('onlineMatchmake').addEventListener('click',findRandomOpponent);
+$('onlineHistoryOpen').addEventListener('click',async()=>{$('onlineModal').hidden=true;$('onlineHistoryModal').hidden=false;await loadOnlineHistory();});
+$('onlineHistoryClose').addEventListener('click',()=>$('onlineHistoryModal').hidden=true);
+$('onlineHistoryModal').addEventListener('click',e=>{if(e.target===$('onlineHistoryModal'))$('onlineHistoryModal').hidden=true;});
+$('onlineDrawAccept').addEventListener('click',()=>respondOnlineDraw(true));
+$('onlineDrawDecline').addEventListener('click',()=>respondOnlineDraw(false));
 $('onlineJoinCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,'').slice(0,6);});
 $('onlineCopyCode').addEventListener('click',async()=>{const code=$('onlineRoomCode').textContent;try{await navigator.clipboard.writeText(code);onlineStatus('Код комнаты скопирован.');}catch(_){onlineStatus('Код комнаты: '+code);}});
 $('onlineJoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinOnlineRoom();});
