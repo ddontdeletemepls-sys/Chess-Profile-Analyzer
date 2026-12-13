@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bob Chess 7.0.0</title>
+<title>Bob Chess 7.1.0 Beta</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--panel2:#19243a;--line:#283650;--text:#edf3ff;--muted:#91a1bb;--accent:#7c9cff;--green:#55d6a0;--red:#ff7585;--gold:#f3c969}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b2b50 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -162,6 +162,12 @@ body[data-theme="light"][data-interface="halloween"] .game-board{border-color:#b
 @media(max-width:480px){.account-dialog{padding:16px}.account-head h2{font-size:19px}}
 
 
+/* Bob Chess 7.1.0 Beta: online room UI */
+#onlineOpen{width:100%;margin-top:2px}
+#onlineCreatedRoom{background:var(--panel2)}
+#onlineRoomCode{font-variant-numeric:tabular-nums}
+.online-turn{color:var(--green);font-weight:800}
+.online-wait{color:var(--gold)}
 /* Bob Chess 7.0.0 release: centered choice dialogs */
 .choice-control{display:grid;gap:5px;min-width:0}
 .choice-control>button{width:100%;text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);min-height:44px}
@@ -196,7 +202,7 @@ body[data-old-choices="true"] .choice-control select{display:block}
   <div><div class="brand" id="brandEyebrow" hidden>Independent Chess Data Tool</div><div class="title" id="brandTitle">Bob Chess</div><div class="sub">Статистика, анализ и игра с шахматными ботами</div></div>
  </div>
  <div class="top-actions">
-  <span class="pill">7.0.0 · RELEASE</span>
+  <span class="pill">7.1.0 · BETA</span>
   <div class="menu-wrap"><button type="button" id="menuToggle" type="button" aria-expanded="false">☰ Меню</button>
    <div class="menu-pop" id="menuPop" hidden><h4>Настройки</h4><div class="muted" style="font-size:12px">Тема оформления</div>
     <button type="button" id="interfaceTheme" type="button">🎨 Интерфейс</button><button type="button" id="darkTheme" type="button">🌙 Тёмная тема</button><button type="button" id="lightTheme" type="button">☀️ Светлая тема</button>
@@ -228,6 +234,23 @@ body[data-old-choices="true"] .choice-control select{display:block}
  </section>
 </div>
 
+<div class="account-modal" id="onlineModal" hidden>
+ <section class="account-dialog" role="dialog" aria-modal="true" aria-labelledby="onlineTitle">
+  <div class="account-head"><h2 id="onlineTitle">🌐 Онлайн-мультиплеер</h2><button type="button" class="account-close" id="onlineClose" aria-label="Закрыть">✕</button></div>
+  <p class="account-note">Создай комнату и отправь код другу или введи код комнаты, которую создал другой игрок. Для онлайн-игры нужно войти в аккаунт.</p>
+  <button type="button" id="onlineCreate" style="width:100%;background:#55d6a0;color:#071b16">＋ Создать комнату</button>
+  <div class="account-profile" id="onlineCreatedRoom" hidden>
+   <b>Комната создана. Ждём второго игрока…</b>
+   <div class="rating-static" id="onlineRoomCode" style="letter-spacing:.16em;margin:8px 0">------</div>
+   <button type="button" id="onlineCopyCode" style="width:100%">Скопировать код</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;margin:15px 0;color:var(--muted)"><span style="height:1px;background:var(--line);flex:1"></span>или<span style="height:1px;background:var(--line);flex:1"></span></div>
+  <label style="display:grid;gap:6px">Код комнаты<input id="onlineJoinCode" maxlength="6" autocomplete="off" placeholder="Например, A1B2C3" style="text-transform:uppercase;letter-spacing:.12em;text-align:center;font-weight:800"></label>
+  <button type="button" id="onlineJoin" style="width:100%;margin-top:9px">Присоединиться</button>
+  <div class="account-status" id="onlineStatus" role="status" aria-live="polite"></div>
+ </section>
+</div>
+
 <div class="choice-modal" id="choiceModal" hidden>
  <section class="choice-dialog" role="dialog" aria-modal="true" aria-labelledby="choiceModalTitle">
   <div class="choice-dialog-head"><h3 id="choiceModalTitle">Выбор</h3><button type="button" id="choiceModalClose" aria-label="Закрыть">✕</button></div>
@@ -237,7 +260,7 @@ body[data-old-choices="true"] .choice-control select{display:block}
 
 <section class="panel game-launch" id="gameLaunch">
  <div>
-  <div class="brand">BOB CHESS · VERSION 7.0.0</div><h2>Новая шахматная партия</h2>
+  <div class="brand">BOB CHESS · VERSION 7.1.0 BETA</div><h2>Новая шахматная партия</h2>
   <div class="sub">Выбери соперника, силу, движок и контроль времени.</div>
   <div class="bob-card" style="margin-top:15px;max-width:390px">
    <div class="bob-avatar" id="selectedBotIcon">🐇</div><div><b id="selectedBotName">Боб</b><div class="muted" id="selectedBotDesc" style="font-size:12px">Непредсказуемый стиль</div><span class="pill">Три характера · один движок</span></div>
@@ -263,11 +286,12 @@ body[data-old-choices="true"] .choice-control select{display:block}
   </div>
   </div>
   <div class="choice-control"><label>Цвет фигур</label><button type="button" id="sideChoiceOpen">♔ Белыми</button><select id="playerSide"><option value="w">♔ Белыми</option><option value="b">♚ Чёрными</option></select></div>
-  <button type="button" id="startBobGame">Начать партию</button>
+  <button type="button" id="startBobGame">Начать партию с ботом</button>
+  <button type="button" id="onlineOpen" style="background:#55d6a0;color:#071b16">🌐 Онлайн-мультиплеер</button>
  </div>
 </section>
 <section class="panel game-section" id="bobGame" hidden>
- <div class="viewer-head"><div><h2 style="margin:0">Шахматная партия</h2><div class="muted" id="bobGameMeta">Классические шахматы · 2D</div><div class="fog-note" id="fogNote" hidden>🌫️ В тумане скрыты клетки половины соперника. Клетки, которые атакуют твои фигуры, становятся видимыми.</div></div><button type="button" id="backToSetup" type="button" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)">Новая партия</button></div>
+ <div class="viewer-head"><div><h2 style="margin:0">Шахматная партия</h2><div class="muted" id="bobGameMeta">Классические шахматы · 2D</div><div class="muted" id="onlineGameStatus" style="font-size:12px;margin-top:4px" hidden></div><div class="fog-note" id="fogNote" hidden>🌫️ В тумане скрыты клетки половины соперника. Клетки, которые атакуют твои фигуры, становятся видимыми.</div></div><button type="button" id="backToSetup" type="button" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)">Новая партия</button></div>
  <div class="game-layout" style="margin-top:16px">
   <div>
    <div class="game-board-wrap"><div class="game-board" id="bobBoard"></div>
@@ -289,7 +313,7 @@ body[data-old-choices="true"] .choice-control select{display:block}
 
 
 <section class="panel" id="changelog" hidden style="margin:16px 0">
- <div class="changelog-entry"><h4>🚀 Версия 7.0.0 Beta</h4><div class="muted">Мобильная подготовка и система аккаунтов</div><ul><li>Добавлено окно аккаунта с регистрацией по email и паролю, входом и выходом.</li><li>Добавлено подключение к Supabase через Project URL и Publishable Key.</li><li>Добавлен просмотр публичного никнейма и базовой статистики профиля.</li><li>Игра с ботами остаётся доступной без регистрации.</li></ul></div>
+ <div class="changelog-entry"><h4>🌐 Версия 7.1.0 Beta</h4><div class="muted">Первый тестовый онлайн-мультиплеер</div><ul><li>Создание комнат по коду и подключение второго игрока.</li><li>Автоматическое распределение белых и чёрных фигур.</li><li>Передача ходов через Supabase Realtime и восстановление партии из истории ходов.</li><li>Онлайн-режим пока поддерживает классические шахматы без рейтинга и часов.</li></ul></div><div class="changelog-entry"><h4>🚀 Версия 7.0.0 Beta</h4><div class="muted">Мобильная подготовка и система аккаунтов</div><ul><li>Добавлено окно аккаунта с регистрацией по email и паролю, входом и выходом.</li><li>Добавлено подключение к Supabase через Project URL и Publishable Key.</li><li>Добавлен просмотр публичного никнейма и базовой статистики профиля.</li><li>Игра с ботами остаётся доступной без регистрации.</li></ul></div>
  <div class="viewer-head"><div><h2 style="margin:0">История обновлений</h2><div class="muted">Путь проекта от 1.0 до 6.8.1</div></div><button id="closeChangelog" type="button" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)">Закрыть</button></div>
  <div class="changelog-entry"><h4>🚀 Версия 7.0.0</h4><div class="muted">Bob Chess — первый релиз</div><ul><li>Добавлены режимы Классика, Шахматы-960 и Туман войны.</li><li>Переработаны окна выбора соперника, движка, цвета и режима; доступен переключатель старого вида.</li><li>Добавлен выбор движка для анализа и Stockfish 19 ASM.</li><li>Улучшена обработка ошибок загрузки Stockfish 19 Full с автоматическим переходом на Lite.</li><li>Название проекта обновлено до Bob Chess.</li></ul></div><div class="changelog-entry"><h4>💠 Версия 6.8.1</h4><div class="muted">Новые режимы и соперник</div><ul><li>Контроль времени подписан в формате 1+0 Пуля, 3+0 Блиц и 10+0 Рапид.</li><li>Добавлен ♟️ En Passant: при любой возможности он предпочитает взятие на проходе, даже если доступен более сильный ход.</li><li>Добавлен экспериментальный режим админа: позволяет игроку выполнять нестандартные ходы по механике Сноуи.</li></ul></div><div class="changelog-entry"><h4>♟️ Версия 6.8</h4><div class="muted">Улучшенная читаемость, более сильные соперники и новые экспериментальные движки</div><ul><li>Добавлен контрастный контур шахматных фигур: белые фигуры получили тёмную обводку, чёрные — светлую.</li><li>Исправлена видимость логотипа верблюда в светлой теме.</li><li>Добавлена полноценная светлая хэллоуинская палитра — бело-оранжевая.</li><li>Хикару и Магнус используют максимальный уровень движка и больше времени на расчёт; Магнус рассчитывает дольше. Для них отключен выбор случайных «форсирующих» ходов — выбирается лучший найденный ход.</li><li>В экспериментальные функции добавлены браузерные сборки Stockfish 18 Full, Stockfish 17.1 Full и Fairy-Stockfish NNUE. <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js — GPL-3.0</a>; <a href="https://github.com/fairy-stockfish/Fairy-Stockfish" target="_blank" rel="noopener">Fairy-Stockfish — GPL-3.0</a>.</li><li>Экспериментальные движки загружаются по требованию и не увеличивают размер HTML-файла.</li></ul></div><div class="changelog-entry"><h4>🚀 Версия 6.550</h4><div class="muted">Новые соперники, звуковые темы и экспериментальный движок</div><ul><li>Сноуи получил ещё более свободные ходы: короли могут стоять рядом, доступны необычные рокировки и нестандартные шахи.</li><li>Музыка и звуки ходов меняются вместе с интерфейсом.</li><li>Добавлены Хикару ⚡ и Магнус 🧠 с фиксированными игровыми рейтингами 2786 и 2875.</li><li>Победа над каждым в блице 1+0 открывает соответствующую X-версию с настраиваемым рейтингом.</li><li>В экспериментальных функциях доступен движок Lozza NNUE (JavaScript, MIT). <a href="https://github.com/op12no2/lozza" target="_blank" rel="noopener">Исходный код и лицензия</a>.</li></ul></div><div class="changelog-entry"><h4>🎄 Версия 6.5</h4><div class="muted">Праздничные интерфейсы и необычный соперник</div><ul><li>Добавлены обычный, новогодний и хэллоуинский интерфейсы с сохранением выбора.</li><li>Новогодняя тема получила зелёную палитру, падающий снег и праздничные фигуры.</li><li>Хэллоуинская тема получила чёрно-оранжевую палитру, летающих летучих мышей и жуткие фигуры.</li><li>Добавлен Сноуи ☃️ — соперник, нарушающий привычные правила движения фигур.</li></ul></div><div class="changelog-entry"><h4>🚀 Версия 6.0</h4><div class="muted">Новые соперники, секретный персонаж и обновлённая история</div><ul><li>Добавлены Еко, Механический Турок и Дакки.</li><li>Добавлен секретный соперник Китти, открываемый красным флажком внизу страницы.</li><li>Добавлены индивидуальные описания соперников под списком выбора.</li><li>Для Турка каждый матч случайно выбираются стиль и сила; рейтинг скрыт вопросительными знаками.</li><li>Для Дакки установлен рейтинг -25: он сдаётся, как только наступает его очередь.</li><li>Китти показывает рейтинг 1, но использует самый сильный профиль движка.</li><li>История дополнена обзорными записями ранних версий, начиная с 1.0.</li></ul></div>
  <div class="changelog-entry"><h4>🎵 Версия 5.8</h4><div class="muted">Кастомный таймер и фоновая музыка</div><ul><li>Добавлен пользовательский контроль времени: часы, минуты и секунды вводятся вручную.</li><li>Добавлена оригинальная зацикленная мелодия на синтезированном звуке.</li><li>В меню музыка звучит энергичнее, а во время партии автоматически становится спокойнее.</li><li>Добавлен отдельный переключатель фоновой музыки в меню настроек.</li></ul></div>
@@ -342,7 +366,7 @@ body[data-old-choices="true"] .choice-control select{display:block}
  <h3>Коллекция алмазных ходов</h3><div class="collection" id="diamondCollection"></div>
 </section>
 
-<div class="foot" id="projectDisclaimer">Неофициальный независимый проект. Не связан с Chess.com. Версия 7.0.0 Beta основана на 6.8.1 и использует Stockfish 19 и экспериментальные движки Lozza NNUE, Stockfish 18, Stockfish 17.1 и Fairy-Stockfish; рейтинги ботов могут быть условными игровыми обозначениями. Используются только публичные данные Chess.com PubAPI. *Точность отображается только если она опубликована в данных партии. Движковый анализ доступен отдельно в панели анализа после открытия партии. <button type="button" id="kittyUnlock" class="kitty-flag" title="Секретный флажок">🚩</button></div>
+<div class="foot" id="projectDisclaimer">Неофициальный независимый проект. Не связан с Chess.com. Версия 7.1.0 Beta основана на 7.0.0 и использует Stockfish 19 и экспериментальные движки Lozza NNUE, Stockfish 18, Stockfish 17.1 и Fairy-Stockfish; рейтинги ботов могут быть условными игровыми обозначениями. Используются только публичные данные Chess.com PubAPI. *Точность отображается только если она опубликована в данных партии. Движковый анализ доступен отдельно в панели анализа после открытия партии. <button type="button" id="kittyUnlock" class="kitty-flag" title="Секретный флажок">🚩</button></div>
 </main>
 <div class="watermark">TikTok: @kyrox.x3</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
@@ -740,6 +764,7 @@ let bobSide='w',bobElo=1200,bobClockEnabled=true,bobSelected=null,bobArrows=[],b
 let bobHistory=[],bobLastMove=null,bobGameOver=false,bobTimeControl=1,bobTimeSeconds=60,bobTimeMode='preset',bobLongPressed=false;
 let activeBot='bob',trainerMode=false,adminMode=false,engineRequestId=0;
 let gameMode='classic';
+let onlineMode=false,onlineRoom=null,onlineChannel=null,onlineLastPly=0,onlinePendingPly=null,onlineMovePending=false,onlineStartedRoomId=null,onlineApplyingRemote=false,onlineApplyingFinish=false,onlineFinishSent=false,onlineOpponentName='Соперник';
 const pieces2d={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
 function setTheme(theme){document.body.dataset.theme=theme;try{localStorage.setItem('kyroxTheme',theme);}catch(e){}}
 function setInterfaceTheme(name){if(!['normal','newyear','halloween'].includes(name))name='normal';document.body.dataset.interface=name;if(window.__kyroxAudioReady)musicStep=0;const fx=$('seasonFx');if(fx){fx.innerHTML='';const count=name==='newyear'?34:name==='halloween'?12:0;for(let i=0;i<count;i++){const el=document.createElement('span');el.className='particle';el.textContent=name==='newyear'?(i%4===0?'❄':'✻'):'🦇';el.style.setProperty('--x',(Math.random()*100)+'%');el.style.setProperty('--size',(name==='newyear'?9+Math.random()*15:17+Math.random()*17)+'px');el.style.setProperty('--opacity',(.35+Math.random()*.55).toFixed(2));el.style.setProperty('--duration',(name==='newyear'?8+Math.random()*12:12+Math.random()*14)+'s');el.style.setProperty('--delay',(-Math.random()*22)+'s');el.style.setProperty('--drift',(Math.random()*100-50)+'px');fx.appendChild(el);}}try{localStorage.setItem('kyroxInterface',name);}catch(e){}}
@@ -784,7 +809,7 @@ function stopMusicLoop(){if(musicScheduler){clearInterval(musicScheduler);musicS
 function setMusicMode(mode){musicMode=mode;if(audioContext&&musicMaster)musicMaster.gain.setTargetAtTime(mode==='game'?.032:.060,audioContext.currentTime,.65);}
 document.addEventListener('pointerdown',unlockAudio,{capture:true,once:true});document.addEventListener('keydown',unlockAudio,{capture:true,once:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusicLoop();else if(musicEnabled)unlockAudio();});
-function currentBotName(){return botProfiles[activeBot]?.name||'соперник';}
+function currentBotName(){return onlineMode?onlineOpponentName:(botProfiles[activeBot]?.name||'соперник');}
 
 $('menuToggle').addEventListener('click',()=>{$('menuPop').hidden=!$('menuPop').hidden;$('menuToggle').setAttribute('aria-expanded',String(!$('menuPop').hidden));});
 $('interfaceTheme').addEventListener('click',()=>{$('menuPop').hidden=true;$('themeModal').hidden=false;});
@@ -970,16 +995,16 @@ function renderBobBoard(){
 }
 function handleBobSquare(square){
  if(gameMode==='fog'&&!fogVisibleSquares(bobSide).has(square))return;
- if(bobGameOver||bobThinking||bobGame.turn()!==bobSide)return;
+ if(bobGameOver||bobThinking||onlineMovePending||bobGame.turn()!==bobSide)return;
  const piece=bobGame.get(square);
  if(bobSelected){
-  if(adminMode){const wild=bobGame.chaosMoves().find(m=>m.from===bobSelected&&m.to===square&&!m.castleOther);if(wild){const moved=bobGame.moveUnorthodox(wild);if(moved){bobLastMove=moved;bobSelected=null;playMoveSound(moved);$('bobThinking').textContent='Режим админа: выполнен ход по правилам Сноуи.';afterBobMove(true);return;}}}
+  if(adminMode){const wild=bobGame.chaosMoves().find(m=>m.from===bobSelected&&m.to===square&&!m.castleOther);if(wild){const moved=bobGame.moveUnorthodox(wild);if(moved){bobLastMove=moved;bobSelected=null;playMoveSound(moved);$('bobThinking').textContent='Режим админа: выполнен ход по правилам Сноуи.';afterBobMove(true,moved);return;}}}
   const moves=bobGame.moves({square:bobSelected,verbose:true}).filter(m=>m.to===square);
   if(moves.length){
    let promotion='q';
    if(moves.some(m=>m.promotion)){const choice=prompt('Превращение пешки: q — ферзь, r — ладья, b — слон, n — конь','q');promotion=(choice||'q').toLowerCase();if(!['q','r','b','n'].includes(promotion))promotion='q';}
    const moved=bobGame.move({from:bobSelected,to:square,promotion});
-   if(moved){bobLastMove=moved;bobSelected=null;playMoveSound(moved);afterBobMove(true);return;}
+   if(moved){bobLastMove=moved;bobSelected=null;playMoveSound(moved);afterBobMove(true,moved);return;}
   }
  }
  bobSelected=piece&&piece.color===bobSide?square:null;renderBobBoard();
@@ -996,13 +1021,14 @@ function renderBobMoves(){
  $('bobMoveList').innerHTML=out||'<span class="muted">Партия ещё не началась.</span>';
  $('bobMoveList').scrollTop=$('bobMoveList').scrollHeight;
 }
-function afterBobMove(byPlayer){
+async function afterBobMove(byPlayer,playedMove=null){
  renderBobBoard();
+ if(onlineMode&&byPlayer&&playedMove){await submitOnlineMove(playedMove);}
  if(bobGame.in_checkmate()){const rival=currentBotName();const playerWon=bobGame.turn()!==bobSide;finishBobGame(playerWon?`Мат ${rival}. Ты победил!`:`Мат тебе. ${rival} победил.`,playerWon?'win':'loss');return;}
  if(bobGame.in_draw()){finishBobGame('Ничья по правилам шахмат.');return;}
  if(bobClockEnabled&&bobGame.turn()===bobSide)bobPlayerSeconds=Math.max(0,bobPlayerSeconds);
  $('bobGameState').textContent=bobGame.in_check()?'Шах!':(bobGame.turn()===bobSide?'Твой ход.':'Ход '+currentBotName()+'…');
- if(bobGame.turn()!==bobSide)setTimeout(makeBobMove,180);
+ if(!onlineMode&&bobGame.turn()!==bobSide)setTimeout(makeBobMove,180);
 }
 
 function chooseLocalBobMove(){
@@ -1121,7 +1147,7 @@ async function hintBestMove(){
  finally{button.disabled=false;}
 }
 function finishBobGame(message,outcome='draw'){
- if(bobGameOver)return;bobGameOver=true;stopBobClock();
+ if(bobGameOver)return;bobGameOver=true;stopBobClock();if(onlineMode&&!onlineApplyingFinish&&!onlineFinishSent){onlineFinishSent=true;const result=outcome==='draw'?'draw':outcome==='win'?(bobSide==='w'?'white_win':'black_win'):(bobSide==='w'?'black_win':'white_win');finishOnlineRoom(result).catch(e=>onlineStatus('Не удалось сохранить результат: '+e.message,true));}
  if(outcome==='win'&&bobTimeSeconds===60){if(activeBot==='hikaru'&&!hikaruXUnlocked){hikaruXUnlocked=true;try{localStorage.setItem('kyroxHikaruX','yes');}catch(_){}addUnlockedBotOptions();message+='\n\n⚡ Хикару X разблокирован!';}if(activeBot==='magnus'&&!magnusXUnlocked){magnusXUnlocked=true;try{localStorage.setItem('kyroxMagnusX','yes');}catch(_){}addUnlockedBotOptions();message+='\n\n🧠 Магнус X разблокирован!';}}$('bobResult').hidden=false;$('bobResult').textContent=message;$('bobGameState').textContent='Партия завершена';renderBobBoard();
 }
 function newBobGame(){
@@ -1131,7 +1157,7 @@ function newBobGame(){
  bobClockEnabled=bobTimeSeconds!==0;bobPlayerSeconds=bobTimeSeconds;bobBotSeconds=bobTimeSeconds;
  bobGame=new LocalChess(gameMode==='960'?'960':'classic');bobLastMove=null;bobSelected=null;bobArrows=[];bobGameOver=false;bobThinking=false;
  const shownRating=activeBot==='hikaru'?'2786':activeBot==='magnus'?'2875':activeBot==='turk'?'????':activeBot==='ducky'?'−25':activeBot==='kitty'?'1':activeBot==='snowy'?'непредсказуемый хаос':activeBot==='eko'?'учебный уровень':activeBot==='astra'?'максимальная сила':bobElo+' · ориентировочно';
- $('bobResult').hidden=true;$('bobResult').textContent='';const engineLabel=activeBot==='eko'?'локальный учебный режим':activeBot==='ducky'?'сдаётся без хода':activeBot==='snowy'?'хаотичная логика':engineDisplayName();$('bobStrengthLabel').textContent=`${shownRating}${activeBot==='kitty'?' · сила 4000':activeBot==='turk'?' · случайный стиль и сила':''} · ${engineLabel}`;$('activeBotIcon').textContent=botProfiles[activeBot].icon;$('activeBotName').textContent=botProfiles[activeBot].name;$('hintMove').hidden=!trainerMode;$('hintMove').disabled=false;
+ $('bobResult').hidden=true;$('bobResult').textContent='';$('offerDraw').hidden=false;$('backToSetup').textContent='Новая партия';const engineLabel=activeBot==='eko'?'локальный учебный режим':activeBot==='ducky'?'сдаётся без хода':activeBot==='snowy'?'хаотичная логика':engineDisplayName();$('bobStrengthLabel').textContent=`${shownRating}${activeBot==='kitty'?' · сила 4000':activeBot==='turk'?' · случайный стиль и сила':''} · ${engineLabel}`;$('activeBotIcon').textContent=botProfiles[activeBot].icon;$('activeBotName').textContent=botProfiles[activeBot].name;$('hintMove').hidden=!trainerMode;$('hintMove').disabled=false;
  $('bobGameMeta').textContent=`${gameMode==='960'?'Шахматы-960':gameMode==='fog'?'Туман войны':'Классика'} · ${botProfiles[activeBot].name} · ${formatTimeControl()} · ${bobSide==='w'?'Ты белыми':'Ты чёрными'} · ${trainerMode?'режим тренера':'обычная партия'}${adminMode?' · режим админа':''}`;$('fogNote').hidden=gameMode!=='fog';
  $('bobThinking').textContent=botProfiles[activeBot].name+' готов. Удачной партии!';$('bobGameState').textContent=bobSide==='w'?'Твой ход.':botProfiles[activeBot].name+' начинает белыми…';
  $('gameLaunch').hidden=true;$('bobGame').hidden=false;setMusicMode('game');renderBobBoard();startBobClock();
@@ -1144,10 +1170,11 @@ $('startBobGame').addEventListener('click',()=>{
  try{newBobGame();}
  catch(e){$('bobGame').hidden=true;$('gameLaunch').hidden=false;alert('Не удалось начать партию: '+e.message);}
 });
-$('backToSetup').addEventListener('click',()=>{stopBobClock();$('bobGame').hidden=true;$('gameLaunch').hidden=false;setMusicMode('menu');});
-$('resignGame').addEventListener('click',()=>{if(!bobGameOver&&confirm('Сдаться в этой партии?'))finishBobGame(`Ты сдался. ${currentBotName()} победил.`,'loss');});
+$('backToSetup').addEventListener('click',async()=>{if(onlineMode){if(!bobGameOver&&!confirm('Выйти из онлайн-партии? Это будет считаться сдачей.'))return;if(!bobGameOver)await resignOnlineGame();cleanupOnlineSession();}stopBobClock();$('bobGame').hidden=true;$('gameLaunch').hidden=false;$('onlineGameStatus').hidden=true;setMusicMode('menu');});
+$('resignGame').addEventListener('click',()=>{if(bobGameOver)return;if(onlineMode){if(confirm('Сдаться в этой онлайн-партии?'))resignOnlineGame();}else if(confirm('Сдаться в этой партии?'))finishBobGame(`Ты сдался. ${currentBotName()} победил.`,'loss');});
 $('offerDraw').addEventListener('click',async()=>{
  if(bobGameOver||!bobGame)return;
+ if(onlineMode){alert('Предложения ничьей появятся в следующем обновлении мультиплеера.');return;}
  $('bobThinking').textContent='Ты предложил ничью. '+currentBotName()+' оценивает позицию…';
  try{
   let score=null;
@@ -1291,5 +1318,130 @@ async function refreshBobAccount(){
  }catch(err){accountStatus('Не удалось загрузить профиль: '+(err?.message||String(err)),true);}
 }
 initBobAccounts();
+
+/* ================= BOB CHESS 7.1.0 BETA: ONLINE MULTIPLAYER =================
+   Classic chess only in this beta. Moves are synchronized through Supabase.
+   This is an unranked public beta: the browser validates legal moves locally;
+   do not use these games for ratings or competitive results yet.
+*/
+function onlineStatus(message,isError=false){const el=$('onlineStatus');if(!el)return;el.textContent=message;el.classList.toggle('bad',!!isError);el.classList.toggle('good',!isError);}
+function onlineProfileName(){return accountUser?.user_metadata?.username||accountUser?.email?.split('@')[0]||'Игрок';}
+function openOnlineModal(){ $('menuPop').hidden=true;$('onlineModal').hidden=false;onlineStatus(accountUser?'Готов к созданию или подключению комнаты.':'Сначала войди в аккаунт Bob Chess.',!accountUser); }
+function cleanupOnlineSubscription(){if(onlineChannel&&bobSupabase){try{bobSupabase.removeChannel(onlineChannel);}catch(_){}}onlineChannel=null;}
+function cleanupOnlineSession(){cleanupOnlineSubscription();onlineMode=false;onlineRoom=null;onlineLastPly=0;onlinePendingPly=null;onlineMovePending=false;onlineStartedRoomId=null;onlineApplyingRemote=false;onlineApplyingFinish=false;onlineFinishSent=false;}
+async function createOnlineRoom(){
+ if(!bobSupabase||!accountUser){onlineStatus('Для мультиплеера нужно войти в аккаунт.',true);return;}
+ const btn=$('onlineCreate');btn.disabled=true;onlineStatus('Создаём комнату…');
+ try{
+  cleanupOnlineSession();
+  const {data,error}=await bobSupabase.rpc('bob_create_room');if(error)throw error;
+  const room=Array.isArray(data)?data[0]:data;if(!room?.room_id||!room?.room_code)throw new Error('Supabase не вернул код комнаты.');
+  onlineRoom={id:room.room_id,code:room.room_code,host_id:accountUser.id,guest_id:null,status:'waiting',player_color:'w'};
+  $('onlineRoomCode').textContent=room.room_code;$('onlineCreatedRoom').hidden=false;
+  onlineStatus('Комната создана. Отправь код другу — игра начнётся после его подключения.');
+  subscribeOnlineRoom(room.room_id);
+ }catch(e){onlineStatus('Не удалось создать комнату: '+(e?.message||String(e)),true);}
+ finally{btn.disabled=false;}
+}
+async function joinOnlineRoom(){
+ if(!bobSupabase||!accountUser){onlineStatus('Для мультиплеера нужно войти в аккаунт.',true);return;}
+ const code=$('onlineJoinCode').value.trim().toUpperCase();if(!/^[A-F0-9]{6}$/.test(code)){onlineStatus('Введи шестизначный код комнаты.',true);return;}
+ const btn=$('onlineJoin');btn.disabled=true;onlineStatus('Ищем комнату…');
+ try{
+  cleanupOnlineSession();
+  const {data,error}=await bobSupabase.rpc('bob_join_room',{p_code:code});if(error)throw error;
+  const room=Array.isArray(data)?data[0]:data;if(!room?.room_id||!['w','b'].includes(room.player_color))throw new Error('Не удалось подключиться к комнате.');if(room.status==='finished')throw new Error('Эта партия уже завершена.');
+  onlineRoom={id:room.room_id,code,host_id:room.host_id,guest_id:room.guest_id,status:room.status,player_color:room.player_color};
+  $('onlineModal').hidden=true;subscribeOnlineRoom(room.room_id);
+  if(room.status==='active'){startOnlineGame(room.player_color);await syncOnlineMoves();}
+  else{$('onlineCreatedRoom').hidden=false;$('onlineRoomCode').textContent=code;onlineStatus('Ты вернулся в свою комнату. Ждём второго игрока…');}
+ }catch(e){onlineStatus('Не удалось присоединиться: '+(e?.message||String(e)),true);}
+ finally{btn.disabled=false;}
+}
+function subscribeOnlineRoom(roomId){
+ cleanupOnlineSubscription();
+ onlineChannel=bobSupabase.channel('bob-room-'+roomId)
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'bob_rooms',filter:'id=eq.'+roomId},payload=>handleOnlineRoomUpdate(payload.new))
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'bob_moves',filter:'room_id=eq.'+roomId},()=>{syncOnlineMoves().catch(e=>onlineStatus('Ошибка синхронизации: '+e.message,true));})
+  .subscribe(async status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){$('onlineGameStatus').textContent='Проблема соединения с сервером. Пытаемся восстановить связь…';}if(status==='SUBSCRIBED'){try{const {data,error}=await bobSupabase.from('bob_rooms').select('*').eq('id',roomId).single();if(!error&&data)handleOnlineRoomUpdate(data);}catch(_){}}});
+}
+function handleOnlineRoomUpdate(room){
+ if(!room||!onlineRoom||room.id!==onlineRoom.id)return;
+ onlineRoom={...onlineRoom,...room};
+ if(room.status==='active'&&!onlineStartedRoomId){
+  const myColor=room.host_id===accountUser?.id?'w':room.guest_id===accountUser?.id?'b':null;
+  if(myColor){$('onlineModal').hidden=true;startOnlineGame(myColor);}
+ }
+ if(room.status==='finished'&&!bobGameOver){
+  onlineApplyingFinish=true;
+  const won=(room.result==='white_win'&&bobSide==='w')||(room.result==='black_win'&&bobSide==='b');
+  const draw=room.result==='draw';
+  finishBobGame(draw?'Партия завершена вничью.':won?'Соперник завершил партию. Ты победил!':'Соперник завершил партию. Ты проиграл.',draw?'draw':won?'win':'loss');
+  onlineApplyingFinish=false;
+ }
+}
+function startOnlineGame(color){
+ if(!onlineRoom||onlineStartedRoomId===onlineRoom.id)return;
+ onlineStartedRoomId=onlineRoom.id;onlineMode=true;gameMode='classic';activeBot='online';bobSide=color;trainerMode=false;adminMode=false;bobClockEnabled=false;bobTimeSeconds=0;bobPlayerSeconds=0;bobBotSeconds=0;
+ bobGame=new LocalChess('classic');bobLastMove=null;bobSelected=null;bobArrows=[];bobGameOver=false;bobThinking=false;onlineLastPly=0;onlinePendingPly=null;onlineMovePending=false;onlineFinishSent=false;
+ $('bobResult').hidden=true;$('bobResult').textContent='';$('activeBotIcon').textContent='🌐';$('activeBotName').textContent='Соперник';$('bobStrengthLabel').textContent='Онлайн · классические шахматы';$('hintMove').hidden=true;$('offerDraw').hidden=true;$('resignGame').hidden=false;
+ $('bobGameMeta').textContent='Онлайн · Классика · '+(color==='w'?'Ты белыми':'Ты чёрными')+' · Без таймера';
+ $('onlineGameStatus').hidden=false;$('onlineGameStatus').textContent='Комната '+onlineRoom.code+' · '+(color==='w'?'Ты играешь белыми':'Ты играешь чёрными');
+ $('bobThinking').textContent=color==='w'?'Ты начинаешь. Ждём ход соперника после твоего первого хода.':'Ожидаем первый ход белых…';
+ $('bobGameState').textContent=color==='w'?'Твой ход.':'Ожидаем ход соперника…';
+ $('backToSetup').textContent='Выйти из партии';$('gameLaunch').hidden=true;$('bobGame').hidden=false;setMusicMode('game');renderBobBoard();updateClocks();
+}
+async function submitOnlineMove(move){
+ if(!onlineMode||!onlineRoom||!accountUser)return;
+ const ply=onlineLastPly+1;onlinePendingPly=ply;onlineMovePending=true;$('bobGameState').textContent='Отправляем ход сопернику…';renderBobBoard();
+ try{
+  const {data,error}=await bobSupabase.rpc('bob_submit_move',{p_room_id:onlineRoom.id,p_expected_ply:ply,p_from:move.from,p_to:move.to,p_promotion:move.promotion||'q',p_san:move.san||''});
+  if(error)throw error;
+  onlineLastPly=Math.max(onlineLastPly,ply);onlinePendingPly=null;onlineMovePending=false;
+  $('onlineGameStatus').textContent='Комната '+onlineRoom.code+' · ход синхронизирован';renderBobBoard();
+ }catch(e){onlinePendingPly=null;onlineMovePending=false;await rebuildOnlineBoardFromServer();onlineStatus('Ход не принят сервером: '+e.message,true);$('bobGameState').textContent='Ход не отправлен. Проверь соединение и попробуй снова.';}
+}
+async function syncOnlineMoves(){
+ if(!onlineMode||!onlineRoom||!bobSupabase||onlineApplyingRemote)return;
+ const {data,error}=await bobSupabase.from('bob_moves').select('ply,player_id,from_square,to_square,promotion,san').eq('room_id',onlineRoom.id).order('ply',{ascending:true});
+ if(error)throw error;
+ onlineApplyingRemote=true;
+ try{
+  for(const row of (data||[])){
+   if(row.ply<=onlineLastPly)continue;
+   if(row.player_id===accountUser?.id&&row.ply===onlinePendingPly){onlineLastPly=row.ply;onlinePendingPly=null;continue;}
+   if(row.ply!==onlineLastPly+1)throw new Error('Обнаружен пропуск в истории ходов.');
+   const played=bobGame.move({from:row.from_square,to:row.to_square,promotion:row.promotion||'q'});
+   if(!played)throw new Error('Получен недопустимый ход '+row.from_square+'–'+row.to_square+'.');
+   onlineLastPly=row.ply;bobLastMove=played;playMoveSound(played);renderBobBoard();
+   await afterBobMove(false);
+  }
+ }finally{onlineApplyingRemote=false;}
+}
+async function rebuildOnlineBoardFromServer(){
+ if(!onlineRoom||!bobSupabase)return;
+ const {data,error}=await bobSupabase.from('bob_moves').select('ply,from_square,to_square,promotion').eq('room_id',onlineRoom.id).order('ply',{ascending:true});if(error)throw error;
+ bobGame=new LocalChess('classic');bobLastMove=null;onlineLastPly=0;
+ for(const row of data||[]){const m=bobGame.move({from:row.from_square,to:row.to_square,promotion:row.promotion||'q'});if(!m)throw new Error('Не удалось восстановить историю партии.');bobLastMove=m;onlineLastPly=row.ply;}
+ renderBobBoard();
+}
+async function finishOnlineRoom(result){
+ if(!onlineRoom||!bobSupabase)return;
+ const {error}=await bobSupabase.rpc('bob_finish_room',{p_room_id:onlineRoom.id,p_result:result});if(error)throw error;
+}
+async function resignOnlineGame(){
+ if(!onlineMode||!onlineRoom)return;
+ const result=bobSide==='w'?'black_win':'white_win';
+ try{await finishOnlineRoom(result);}catch(e){onlineStatus('Не удалось сообщить о сдаче: '+e.message,true);}
+ finishBobGame('Ты сдался. Соперник победил.','loss');
+}
+$('onlineOpen').addEventListener('click',openOnlineModal);
+$('onlineClose').addEventListener('click',()=>$('onlineModal').hidden=true);
+$('onlineModal').addEventListener('click',e=>{if(e.target===$('onlineModal'))$('onlineModal').hidden=true;});
+$('onlineCreate').addEventListener('click',createOnlineRoom);
+$('onlineJoin').addEventListener('click',joinOnlineRoom);
+$('onlineJoinCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,'').slice(0,6);});
+$('onlineCopyCode').addEventListener('click',async()=>{const code=$('onlineRoomCode').textContent;try{await navigator.clipboard.writeText(code);onlineStatus('Код комнаты скопирован.');}catch(_){onlineStatus('Код комнаты: '+code);}});
+$('onlineJoinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinOnlineRoom();});
 
 </script></body></html>
