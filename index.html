@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chess Profile Analyzer 7.0.0 Beta — Bob Chess</title>
+<title>Bob Chess 7.0.0</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--panel2:#19243a;--line:#283650;--text:#edf3ff;--muted:#91a1bb;--accent:#7c9cff;--green:#55d6a0;--red:#ff7585;--gold:#f3c969}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b2b50 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -161,6 +161,28 @@ body[data-theme="light"][data-interface="halloween"] .game-board{border-color:#b
 .account-form{display:grid;gap:9px}.account-form label{display:grid;gap:5px}.account-form input{width:100%;min-width:0}.account-note{font-size:12px;color:var(--muted);margin:8px 0}.account-status{white-space:pre-wrap;overflow-wrap:anywhere;min-height:24px;padding:10px;border-radius:10px;background:var(--panel2);font-size:13px;margin-top:12px}.account-status:empty{display:none}.account-profile{padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:12px}.account-profile[hidden]{display:none}.account-profile h3{margin:0 0 8px}.account-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.account-actions button{flex:1}
 @media(max-width:480px){.account-dialog{padding:16px}.account-head h2{font-size:19px}}
 
+
+/* Bob Chess 7.0.0 release: centered choice dialogs */
+.choice-control{display:grid;gap:5px;min-width:0}
+.choice-control>button{width:100%;text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);min-height:44px}
+.choice-control select{display:none;width:100%}
+body[data-old-choices="true"] .choice-control>button{display:none}
+body[data-old-choices="true"] .choice-control select{display:block}
+.choice-modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:16px;background:#03071199;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.choice-modal[hidden]{display:none}
+.choice-dialog{width:min(520px,100%);max-height:min(82vh,720px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 28px 90px #0009;overflow:hidden}
+.choice-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 19px;border-bottom:1px solid var(--line)}
+.choice-dialog-head h3{margin:0;font-size:19px}
+.choice-dialog-head button{width:38px;height:38px;padding:0;background:var(--panel2);color:var(--text)}
+.choice-dialog-body{padding:14px;overflow:auto;display:grid;gap:9px}
+.choice-option{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:13px 14px}
+.choice-option.selected{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.choice-option small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:3px}
+.game-square.fogged{background:#26334a!important;color:#dce7fa}
+.fog-mask{font-size:clamp(18px,4vw,36px);opacity:.85;filter:drop-shadow(0 2px 3px #0008);user-select:none}
+.fog-note{margin-top:8px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:12px;color:var(--muted)}
+@media(max-width:480px){.choice-dialog{max-height:88vh}.choice-dialog-head{padding:14px}.choice-dialog-body{padding:10px}}
+
 </style>
 </head>
 <body><main>
@@ -171,14 +193,14 @@ body[data-theme="light"][data-interface="halloween"] .game-board{border-color:#b
    <path d="M48 28l5-5 4 2-2 5M18 46l-2 8m25-8 2 8M9 46h46" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
    <circle cx="55" cy="24" r="1.5" fill="currentColor"/>
   </svg>
-  <div><div class="brand">Independent chess data tool</div><div class="title">Chess Profile Analyzer</div><div class="sub">Статистика, анализ и игра с шахматными ботами</div></div>
+  <div><div class="brand" id="brandEyebrow" hidden>Independent Chess Data Tool</div><div class="title" id="brandTitle">Bob Chess</div><div class="sub">Статистика, анализ и игра с шахматными ботами</div></div>
  </div>
  <div class="top-actions">
-  <span class="pill">7.0.0 BETA · BOB CHESS</span>
+  <span class="pill">7.0.0 · RELEASE</span>
   <div class="menu-wrap"><button type="button" id="menuToggle" type="button" aria-expanded="false">☰ Меню</button>
    <div class="menu-pop" id="menuPop" hidden><h4>Настройки</h4><div class="muted" style="font-size:12px">Тема оформления</div>
     <button type="button" id="interfaceTheme" type="button">🎨 Интерфейс</button><button type="button" id="darkTheme" type="button">🌙 Тёмная тема</button><button type="button" id="lightTheme" type="button">☀️ Светлая тема</button>
-    <button type="button" id="accountOpen" type="button">👤 Аккаунт</button><button type="button" id="goGame" type="button">♟ Играть с ботами</button><button type="button" id="goProfile" type="button">▤ Анализ профиля</button><button type="button" id="goChangelog" type="button">✨ Нововведения</button><label class="sound-setting"><input id="soundEnabled" type="checkbox" checked style="width:auto"> Звуки ходов и таймера</label><label class="sound-setting"><input id="musicEnabled" type="checkbox" checked style="width:auto"> Фоновая музыка</label><label class="sound-setting"><input id="experimentalEnabled" type="checkbox" style="width:auto"> Экспериментальные функции</label>
+    <button type="button" id="accountOpen" type="button">👤 Аккаунт</button><button type="button" id="goGame" type="button">♟ Играть с ботами</button><button type="button" id="goProfile" type="button">▤ Анализ профиля</button><button type="button" id="goChangelog" type="button">✨ Нововведения</button><label class="sound-setting"><input id="oldChoiceView" type="checkbox" style="width:auto"> Старый вид окон</label><label class="sound-setting"><input id="soundEnabled" type="checkbox" checked style="width:auto"> Звуки ходов и таймера</label><label class="sound-setting"><input id="musicEnabled" type="checkbox" checked style="width:auto"> Фоновая музыка</label><label class="sound-setting"><input id="experimentalEnabled" type="checkbox" style="width:auto"> Экспериментальные функции</label>
    </div>
   </div>
  </div>
@@ -206,17 +228,25 @@ body[data-theme="light"][data-interface="halloween"] .game-board{border-color:#b
  </section>
 </div>
 
+<div class="choice-modal" id="choiceModal" hidden>
+ <section class="choice-dialog" role="dialog" aria-modal="true" aria-labelledby="choiceModalTitle">
+  <div class="choice-dialog-head"><h3 id="choiceModalTitle">Выбор</h3><button type="button" id="choiceModalClose" aria-label="Закрыть">✕</button></div>
+  <div class="choice-dialog-body" id="choiceModalOptions"></div>
+ </section>
+</div>
+
 <section class="panel game-launch" id="gameLaunch">
  <div>
-  <div class="brand">BOB CHESS · VERSION 7.0.0 BETA</div><h2>Новая шахматная партия</h2>
+  <div class="brand">BOB CHESS · VERSION 7.0.0</div><h2>Новая шахматная партия</h2>
   <div class="sub">Выбери соперника, силу, движок и контроль времени.</div>
   <div class="bob-card" style="margin-top:15px;max-width:390px">
    <div class="bob-avatar" id="selectedBotIcon">🐇</div><div><b id="selectedBotName">Боб</b><div class="muted" id="selectedBotDesc" style="font-size:12px">Непредсказуемый стиль</div><span class="pill">Три характера · один движок</span></div>
   </div>
  </div>
  <div class="game-config">
-  <div><label for="botSelect">Соперник</label><select id="botSelect"><option value="bob">🐇 Боб — непредсказуемый</option><option value="fischer">🐟 Фишер — агрессивный</option><option value="astra">⭐ Астра — максимально сильная</option><option value="eko">🫧 Еко — учебный соперник</option><option value="turk">🤖 Механический Турок — случайный</option><option value="ducky">🐣 Дакки — -25</option><option value="snowy">☃️ Сноуи — нарушает правила</option><option value="enpassant">♟️ En Passant — охотник за взятием на проходе</option><option value="hikaru">⚡ Хикару — 2786</option><option value="magnus">🧠 Магнус — 2875</option></select><div class="muted bot-choice-description" id="botChoiceDescription">Непредсказуемый стиль: Боб выбирает необычные продолжения.</div></div>
-  <div><label for="engineBuild">Движок</label><select id="engineBuild"><option value="full" selected>Stockfish 19 Full · ~94 МБ</option><option value="lite">Stockfish 19 Lite · ~1,7 МБ</option><option value="lozza" data-experimental-engine hidden>Lozza NNUE · JavaScript · ~370 КБ</option><option value="sf18" data-experimental-engine hidden>Stockfish 18 Full · ~113 МБ</option><option value="sf17" data-experimental-engine hidden>Stockfish 17.1 Full · ~79 МБ</option><option value="fairy" data-experimental-engine hidden>Fairy-Stockfish NNUE · WASM · ~1,6 МБ</option></select><div class="muted" id="engineBuildHelp" style="font-size:11px">Полная сборка сильнее, но заметно дольше загружается. Скачивается при первом запуске.</div></div>
+  <div class="choice-control"><label>Соперник</label><button type="button" id="botChoiceOpen">🐇 Боб — непредсказуемый</button><select id="botSelect"><option value="bob">🐇 Боб — непредсказуемый</option><option value="fischer">🐟 Фишер — агрессивный</option><option value="astra">⭐ Астра — максимально сильная</option><option value="eko">🫧 Еко — учебный соперник</option><option value="turk">🤖 Механический Турок — случайный</option><option value="ducky">🐣 Дакки — -25</option><option value="snowy">☃️ Сноуи — нарушает правила</option><option value="enpassant">♟️ En Passant — охотник за взятием на проходе</option><option value="hikaru">⚡ Хикару — 2786</option><option value="magnus">🧠 Магнус — 2875</option></select><div class="muted bot-choice-description" id="botChoiceDescription">Непредсказуемый стиль: Боб выбирает необычные продолжения.</div></div>
+  <div class="choice-control"><label>Режим игры</label><button type="button" id="modeChoiceOpen">♟️ Классика</button><select id="gameModeSelect"><option value="classic">♟️ Классика</option><option value="960">🎲 Шахматы-960</option><option value="fog">🌫️ Туман войны</option></select><div class="muted" id="gameModeHelp" style="font-size:11px">Обычные шахматы по классическим правилам.</div></div>
+  <div class="choice-control"><label>Движок</label><button type="button" id="engineChoiceOpen">Stockfish 19 Full</button><select id="engineBuild"><option value="full" selected>Stockfish 19 Full · ~94 МБ</option><option value="lite">Stockfish 19 Lite · ~1,7 МБ</option><option value="asm">Stockfish 19 ASM · без WebAssembly</option><option value="lozza" data-experimental-engine hidden>Lozza NNUE · JavaScript · ~370 КБ</option><option value="sf18" data-experimental-engine hidden>Stockfish 18 Full · ~113 МБ</option><option value="sf17" data-experimental-engine hidden>Stockfish 17.1 Full · ~79 МБ</option><option value="fairy" data-experimental-engine hidden>Fairy-Stockfish NNUE · WASM · ~1,6 МБ</option></select><div class="muted" id="engineBuildHelp" style="font-size:11px">Полная сборка сильнее, но заметно дольше загружается. Скачивается при первом запуске.</div></div>
   <div><label for="bobElo">Сила соперника · ориентировочный рейтинг</label><div class="range-line"><input id="bobElo" type="range" min="100" max="3200" step="25" value="1200"><div class="elo-value" id="bobEloValue">1200</div></div><div class="muted" style="font-size:11px">100–3200 · настройка силы, не официальный рейтинг</div></div>
   <label style="display:flex;align-items:center;gap:9px"><input id="trainerMode" type="checkbox" style="width:auto"> Режим тренера — подсказки лучшего хода от выбранного движка</label>
   <label id="adminModeLabel" style="display:none;align-items:center;gap:9px;margin-left:24px"><input id="adminMode" type="checkbox" style="width:auto"> Режим админа — ходы как у Сноуи</label>
@@ -232,12 +262,12 @@ body[data-theme="light"][data-interface="halloween"] .game-board{border-color:#b
    <div class="muted" id="customTimeStatus" aria-live="polite">Укажи длительность для каждого игрока. X-версии открываются только за победу над оригиналом в блице 1+0.</div>
   </div>
   </div>
-  <div><label>За какую сторону играть?</label><select id="playerSide"><option value="w">Белыми</option><option value="b">Чёрными</option></select></div>
+  <div class="choice-control"><label>Цвет фигур</label><button type="button" id="sideChoiceOpen">♔ Белыми</button><select id="playerSide"><option value="w">♔ Белыми</option><option value="b">♚ Чёрными</option></select></div>
   <button type="button" id="startBobGame">Начать партию</button>
  </div>
 </section>
 <section class="panel game-section" id="bobGame" hidden>
- <div class="viewer-head"><div><h2 style="margin:0">Шахматная партия</h2><div class="muted" id="bobGameMeta">Классические шахматы · 2D</div></div><button type="button" id="backToSetup" type="button" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)">Новая партия</button></div>
+ <div class="viewer-head"><div><h2 style="margin:0">Шахматная партия</h2><div class="muted" id="bobGameMeta">Классические шахматы · 2D</div><div class="fog-note" id="fogNote" hidden>🌫️ В тумане скрыты клетки половины соперника. Клетки, которые атакуют твои фигуры, становятся видимыми.</div></div><button type="button" id="backToSetup" type="button" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)">Новая партия</button></div>
  <div class="game-layout" style="margin-top:16px">
   <div>
    <div class="game-board-wrap"><div class="game-board" id="bobBoard"></div>
@@ -261,7 +291,7 @@ body[data-theme="light"][data-interface="halloween"] .game-board{border-color:#b
 <section class="panel" id="changelog" hidden style="margin:16px 0">
  <div class="changelog-entry"><h4>🚀 Версия 7.0.0 Beta</h4><div class="muted">Мобильная подготовка и система аккаунтов</div><ul><li>Добавлено окно аккаунта с регистрацией по email и паролю, входом и выходом.</li><li>Добавлено подключение к Supabase через Project URL и Publishable Key.</li><li>Добавлен просмотр публичного никнейма и базовой статистики профиля.</li><li>Игра с ботами остаётся доступной без регистрации.</li></ul></div>
  <div class="viewer-head"><div><h2 style="margin:0">История обновлений</h2><div class="muted">Путь проекта от 1.0 до 6.8.1</div></div><button id="closeChangelog" type="button" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)">Закрыть</button></div>
- <div class="changelog-entry"><h4>💠 Версия 6.8.1</h4><div class="muted">Новые режимы и соперник</div><ul><li>Контроль времени подписан в формате 1+0 Пуля, 3+0 Блиц и 10+0 Рапид.</li><li>Добавлен ♟️ En Passant: при любой возможности он предпочитает взятие на проходе, даже если доступен более сильный ход.</li><li>Добавлен экспериментальный режим админа: позволяет игроку выполнять нестандартные ходы по механике Сноуи.</li></ul></div><div class="changelog-entry"><h4>♟️ Версия 6.8</h4><div class="muted">Улучшенная читаемость, более сильные соперники и новые экспериментальные движки</div><ul><li>Добавлен контрастный контур шахматных фигур: белые фигуры получили тёмную обводку, чёрные — светлую.</li><li>Исправлена видимость логотипа верблюда в светлой теме.</li><li>Добавлена полноценная светлая хэллоуинская палитра — бело-оранжевая.</li><li>Хикару и Магнус используют максимальный уровень движка и больше времени на расчёт; Магнус рассчитывает дольше. Для них отключен выбор случайных «форсирующих» ходов — выбирается лучший найденный ход.</li><li>В экспериментальные функции добавлены браузерные сборки Stockfish 18 Full, Stockfish 17.1 Full и Fairy-Stockfish NNUE. <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js — GPL-3.0</a>; <a href="https://github.com/fairy-stockfish/Fairy-Stockfish" target="_blank" rel="noopener">Fairy-Stockfish — GPL-3.0</a>.</li><li>Экспериментальные движки загружаются по требованию и не увеличивают размер HTML-файла.</li></ul></div><div class="changelog-entry"><h4>🚀 Версия 6.550</h4><div class="muted">Новые соперники, звуковые темы и экспериментальный движок</div><ul><li>Сноуи получил ещё более свободные ходы: короли могут стоять рядом, доступны необычные рокировки и нестандартные шахи.</li><li>Музыка и звуки ходов меняются вместе с интерфейсом.</li><li>Добавлены Хикару ⚡ и Магнус 🧠 с фиксированными игровыми рейтингами 2786 и 2875.</li><li>Победа над каждым в блице 1+0 открывает соответствующую X-версию с настраиваемым рейтингом.</li><li>В экспериментальных функциях доступен движок Lozza NNUE (JavaScript, MIT). <a href="https://github.com/op12no2/lozza" target="_blank" rel="noopener">Исходный код и лицензия</a>.</li></ul></div><div class="changelog-entry"><h4>🎄 Версия 6.5</h4><div class="muted">Праздничные интерфейсы и необычный соперник</div><ul><li>Добавлены обычный, новогодний и хэллоуинский интерфейсы с сохранением выбора.</li><li>Новогодняя тема получила зелёную палитру, падающий снег и праздничные фигуры.</li><li>Хэллоуинская тема получила чёрно-оранжевую палитру, летающих летучих мышей и жуткие фигуры.</li><li>Добавлен Сноуи ☃️ — соперник, нарушающий привычные правила движения фигур.</li></ul></div><div class="changelog-entry"><h4>🚀 Версия 6.0</h4><div class="muted">Новые соперники, секретный персонаж и обновлённая история</div><ul><li>Добавлены Еко, Механический Турок и Дакки.</li><li>Добавлен секретный соперник Китти, открываемый красным флажком внизу страницы.</li><li>Добавлены индивидуальные описания соперников под списком выбора.</li><li>Для Турка каждый матч случайно выбираются стиль и сила; рейтинг скрыт вопросительными знаками.</li><li>Для Дакки установлен рейтинг -25: он сдаётся, как только наступает его очередь.</li><li>Китти показывает рейтинг 1, но использует самый сильный профиль движка.</li><li>История дополнена обзорными записями ранних версий, начиная с 1.0.</li></ul></div>
+ <div class="changelog-entry"><h4>🚀 Версия 7.0.0</h4><div class="muted">Bob Chess — первый релиз</div><ul><li>Добавлены режимы Классика, Шахматы-960 и Туман войны.</li><li>Переработаны окна выбора соперника, движка, цвета и режима; доступен переключатель старого вида.</li><li>Добавлен выбор движка для анализа и Stockfish 19 ASM.</li><li>Улучшена обработка ошибок загрузки Stockfish 19 Full с автоматическим переходом на Lite.</li><li>Название проекта обновлено до Bob Chess.</li></ul></div><div class="changelog-entry"><h4>💠 Версия 6.8.1</h4><div class="muted">Новые режимы и соперник</div><ul><li>Контроль времени подписан в формате 1+0 Пуля, 3+0 Блиц и 10+0 Рапид.</li><li>Добавлен ♟️ En Passant: при любой возможности он предпочитает взятие на проходе, даже если доступен более сильный ход.</li><li>Добавлен экспериментальный режим админа: позволяет игроку выполнять нестандартные ходы по механике Сноуи.</li></ul></div><div class="changelog-entry"><h4>♟️ Версия 6.8</h4><div class="muted">Улучшенная читаемость, более сильные соперники и новые экспериментальные движки</div><ul><li>Добавлен контрастный контур шахматных фигур: белые фигуры получили тёмную обводку, чёрные — светлую.</li><li>Исправлена видимость логотипа верблюда в светлой теме.</li><li>Добавлена полноценная светлая хэллоуинская палитра — бело-оранжевая.</li><li>Хикару и Магнус используют максимальный уровень движка и больше времени на расчёт; Магнус рассчитывает дольше. Для них отключен выбор случайных «форсирующих» ходов — выбирается лучший найденный ход.</li><li>В экспериментальные функции добавлены браузерные сборки Stockfish 18 Full, Stockfish 17.1 Full и Fairy-Stockfish NNUE. <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js — GPL-3.0</a>; <a href="https://github.com/fairy-stockfish/Fairy-Stockfish" target="_blank" rel="noopener">Fairy-Stockfish — GPL-3.0</a>.</li><li>Экспериментальные движки загружаются по требованию и не увеличивают размер HTML-файла.</li></ul></div><div class="changelog-entry"><h4>🚀 Версия 6.550</h4><div class="muted">Новые соперники, звуковые темы и экспериментальный движок</div><ul><li>Сноуи получил ещё более свободные ходы: короли могут стоять рядом, доступны необычные рокировки и нестандартные шахи.</li><li>Музыка и звуки ходов меняются вместе с интерфейсом.</li><li>Добавлены Хикару ⚡ и Магнус 🧠 с фиксированными игровыми рейтингами 2786 и 2875.</li><li>Победа над каждым в блице 1+0 открывает соответствующую X-версию с настраиваемым рейтингом.</li><li>В экспериментальных функциях доступен движок Lozza NNUE (JavaScript, MIT). <a href="https://github.com/op12no2/lozza" target="_blank" rel="noopener">Исходный код и лицензия</a>.</li></ul></div><div class="changelog-entry"><h4>🎄 Версия 6.5</h4><div class="muted">Праздничные интерфейсы и необычный соперник</div><ul><li>Добавлены обычный, новогодний и хэллоуинский интерфейсы с сохранением выбора.</li><li>Новогодняя тема получила зелёную палитру, падающий снег и праздничные фигуры.</li><li>Хэллоуинская тема получила чёрно-оранжевую палитру, летающих летучих мышей и жуткие фигуры.</li><li>Добавлен Сноуи ☃️ — соперник, нарушающий привычные правила движения фигур.</li></ul></div><div class="changelog-entry"><h4>🚀 Версия 6.0</h4><div class="muted">Новые соперники, секретный персонаж и обновлённая история</div><ul><li>Добавлены Еко, Механический Турок и Дакки.</li><li>Добавлен секретный соперник Китти, открываемый красным флажком внизу страницы.</li><li>Добавлены индивидуальные описания соперников под списком выбора.</li><li>Для Турка каждый матч случайно выбираются стиль и сила; рейтинг скрыт вопросительными знаками.</li><li>Для Дакки установлен рейтинг -25: он сдаётся, как только наступает его очередь.</li><li>Китти показывает рейтинг 1, но использует самый сильный профиль движка.</li><li>История дополнена обзорными записями ранних версий, начиная с 1.0.</li></ul></div>
  <div class="changelog-entry"><h4>🎵 Версия 5.8</h4><div class="muted">Кастомный таймер и фоновая музыка</div><ul><li>Добавлен пользовательский контроль времени: часы, минуты и секунды вводятся вручную.</li><li>Добавлена оригинальная зацикленная мелодия на синтезированном звуке.</li><li>В меню музыка звучит энергичнее, а во время партии автоматически становится спокойнее.</li><li>Добавлен отдельный переключатель фоновой музыки в меню настроек.</li></ul></div>
  <div class="changelog-entry"><h4>✨ Версия 5.5</h4><div class="muted">Звуки, оформление и исправления</div><ul><li>Добавлен классический деревянный звук шахматного хода.</li><li>Добавлен сигнал будильника при окончании времени.</li><li>Добавлен переключатель звуков в меню настроек.</li><li>Добавлен водяной знак TikTok: @kyrox.x3.</li><li>Добавлена страница истории обновлений.</li><li>Исправлены сообщения о мате, сдаче и таймере: имя соперника соответствует выбранному боту.</li></ul></div>
  <div class="changelog-entry"><h4>♟ Версия 5.0</h4><div class="muted">Большое обновление Bob Chess</div><ul><li>Интеграция Stockfish 19 Full и Lite.</li><li>Три игровых профиля: Боб, Фишер и Астра.</li><li>Настройка силы соперника до 3200.</li><li>Режим тренера с подсказкой лучшего хода.</li><li>Улучшен просмотр длинных PGN-партий.</li></ul></div>
@@ -301,6 +331,7 @@ body[data-theme="light"][data-interface="halloween"] .game-board{border-color:#b
 <section class="panel" id="enginePanel" hidden style="margin-top:16px">
  <div class="viewer-head"><div><h3 style="margin:0">Stockfish · Анализ партии</h3><div class="muted">Оценка ходов, ошибки и алмазные ходы</div></div></div>
  <div class="analysis-tools">
+  <label>Движок <select id="analysisEngineBuild"><option value="full">Stockfish 19 Full</option><option value="lite" selected>Stockfish 19 Lite</option><option value="asm">Stockfish 19 ASM</option><option value="lozza" data-experimental-engine hidden>Lozza NNUE</option><option value="sf18" data-experimental-engine hidden>Stockfish 18 Full</option><option value="sf17" data-experimental-engine hidden>Stockfish 17.1 Full</option><option value="fairy" data-experimental-engine hidden>Fairy-Stockfish NNUE</option></select></label>
   <label>Глубина <select id="engineDepth"><option value="8">8</option><option value="10" selected>10</option><option value="12">12</option></select></label>
   <button id="analyzeGame">Анализировать партию</button><button id="cancelAnalysis">Остановить</button><button id="saveDiamonds">Сохранить алмазы</button>
  </div>
@@ -455,6 +486,7 @@ function renderGame(){
 const ENGINE_CATALOG={
  full:{name:'Stockfish 19 Full',base:'https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/',loader:'stockfish-19-single.js',kind:'stockfish'},
  lite:{name:'Stockfish 19 Lite',base:'https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/',loader:'stockfish-19-lite-single.js',kind:'stockfish'},
+ asm:{name:'Stockfish 19 ASM',base:'https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/',loader:'stockfish-19-asm.js',kind:'stockfish'},
  lozza:{name:'Lozza NNUE',worker:'https://cdn.jsdelivr.net/gh/op12no2/lozza@main/lozzaNNUE.js',kind:'lozza'},
  sf18:{name:'Stockfish 18 Full',base:'https://cdn.jsdelivr.net/npm/stockfish@18.0.8/bin/',loader:'stockfish-18-single.js',kind:'stockfish'},
  sf17:{name:'Stockfish 17.1 Full',base:'https://cdn.jsdelivr.net/npm/stockfish@17.1.0/bin/',loader:'stockfish-17.1-single.js',kind:'stockfish'},
@@ -485,7 +517,7 @@ function initEngine(){
    const workerBlob=new Blob([workerSource],{type:'application/javascript'});
    engineWorker=new Worker(URL.createObjectURL(workerBlob));
    engineWorker.onmessage=e=>engineMessage(String(e.data));
-   engineWorker.onerror=()=>{engineReadyPromise=null;engineWorker=null;reject(new Error('Не удалось загрузить '+cfg.name+'. Проверь интернет, CDN и поддержку WebAssembly в браузере.'));};
+   engineWorker.onerror=e=>{const detail=e?.message||'ошибка загрузки Worker/WASM';try{engineWorker?.terminate();}catch(_){}engineWorker=null;engineCurrent=null;engineReadyPromise=null;if(engineBuild==='full'||engineBuild==='lite'){const failed=engineBuild,next=failed==='full'?'lite':'asm';engineBuild=next;if($('engineBuild'))$('engineBuild').value=next;if($('analysisEngineBuild'))$('analysisEngineBuild').value=next;if($('engineBuildHelp'))$('engineBuildHelp').textContent=cfg.name+' не загрузился ('+detail+'). Автоматически переключились на '+ENGINE_CATALOG[next].name+'.';initEngine().then(resolve).catch(reject);return;}reject(new Error('Не удалось загрузить '+cfg.name+': '+detail+'. Проверь сеть/CDN или выбери другой движок.'));};
    engineCurrent={phase:'uci',resolveReady:resolve};engineWorker.postMessage('uci');
   }catch(e){engineReadyPromise=null;reject(e);}
  });
@@ -529,6 +561,7 @@ function drawEval(points){
 }
 async function analyzeCurrentGame(){
  if(!activeGame||!activeMoves.length)return;
+ const requestedEngine=$('analysisEngineBuild')?.value||'lite';if(engineBuild!==requestedEngine){try{engineWorker?.terminate();}catch(_){}engineWorker=null;engineReadyPromise=null;engineCurrent=null;engineBuild=requestedEngine;}
  $('analyzeGame').disabled=true;engineCancelled=false;currentAnalysis=[];
  const depth=Number($('engineDepth').value),chess=new Chess(gameStartFen==='start'?undefined:gameStartFen);
  const points=[{whiteCp:0}],rows=[];
@@ -594,6 +627,7 @@ function updateDiamondFilter(){
  }else $('games').querySelectorAll('tr[data-game]').forEach(tr=>tr.hidden=false);
 }
 $('analyzeGame').addEventListener('click',analyzeCurrentGame);
+$('analysisEngineBuild')?.addEventListener('change',e=>{engineBuild=e.target.value;try{engineWorker?.terminate();}catch(_){}engineWorker=null;engineReadyPromise=null;engineCurrent=null;});
 $('cancelAnalysis').addEventListener('click',()=>{engineCancelled=true;if(engineWorker)engineWorker.postMessage('stop');});
 $('saveDiamonds').addEventListener('click',saveDiamonds);
 $('diamondOnly').addEventListener('change',updateDiamondFilter);
@@ -607,9 +641,21 @@ $('closeViewer').addEventListener('click',()=>{$('viewer').hidden=true});
 
 
 
+// Scharnagl numbering: generates one of the 960 legal Chess960 back ranks.
+function chess960BackRank(seed=Math.floor(Math.random()*960)){
+ let n=Math.max(0,Math.min(959,Number(seed)||0)),a=Array(8).fill('');
+ const dark=(n%4)*2+1;n=Math.floor(n/4);a[dark]='b';
+ const light=(n%4)*2;n=Math.floor(n/4);a[light]='b';
+ let free=a.map((v,i)=>v?null:i).filter(v=>v!==null);
+ const q=n%6;n=Math.floor(n/6);a[free[q]]='q';free=a.map((v,i)=>v?null:i).filter(v=>v!==null);
+ const combos=[[0,1],[0,2],[0,3],[0,4],[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]];const pair=combos[n%10];a[free[pair[0]]]='n';a[free[pair[1]]]='n';
+ free=a.map((v,i)=>v?null:i).filter(v=>v!==null);a[free[0]]='r';a[free[1]]='k';a[free[2]]='r';
+ return a.join('');
+}
+
 // Offline-capable chess rules for Bob mode (0x88 board).
 class LocalChess {
- constructor(){this.s={b:Array(128).fill('.'),t:1,c:15,ep:-1,half:0,full:1};this.hist=[];this.reps={};const rows=['rnbqkbnr','pppppppp','........','........','........','........','PPPPPPPP','RNBQKBNR'];rows.forEach((row,r)=>[...row].forEach((p,c)=>this.s.b[r*16+c]=p));this._remember();}
+ constructor(mode='classic'){this.variant=mode;const back=mode==='960'?chess960BackRank(): 'rnbqkbnr';this.s={b:Array(128).fill('.'),t:1,c:15,ep:-1,half:0,full:1,cr:mode==='960'?{w:{king:back.indexOf('k'),qRook:back.indexOf('r'),kRook:back.lastIndexOf('r')},b:{king:back.indexOf('k'),qRook:back.indexOf('r'),kRook:back.lastIndexOf('r')}}:null};const rows=[back.toLowerCase(),'pppppppp','........','........','........','........','PPPPPPPP',back.toUpperCase()];rows.forEach((row,r)=>[...row].forEach((p,c)=>this.s.b[r*16+c]=p));this.hist=[];this.reps={};this._remember();}
  _on(i){return i>=0&&i<128&&!(i&0x88)}
  _side(p){return p==='.'?0:p===p.toUpperCase()?1:-1}
  _sq(i){return 'abcdefgh'[i&7]+(8-(i>>4))}
@@ -622,13 +668,31 @@ class LocalChess {
   }return false;
  }
  _check(s,color=s.t){return this._attacked(s,s.b.indexOf(color===1?'K':'k'),-color)}
+ _canCastle960(s,wing){
+  const side=s.t===1?'w':'b',rank=s.t===1?7:0,cr=s.cr?.[side];if(!cr)return false;
+  const kingFrom=rank*16+cr.king,rookFile=wing==='K'?cr.kRook:cr.qRook;if(rookFile===null)return false;const rookFrom=rank*16+rookFile,kingTo=rank*16+(wing==='K'?6:2),rookTo=rank*16+(wing==='K'?5:3),king=s.t===1?'K':'k',rook=s.t===1?'R':'r';
+  if(s.b[kingFrom]!==king||s.b[rookFrom]!==rook||this._check(s))return false;
+  const clearPath=(from,to)=>{const step=to>=from?1:-1;for(let x=from+step;from!==to&&((step>0&&x<=to)||(step<0&&x>=to));x+=step){if(x!==kingFrom&&x!==rookFrom&&s.b[x]!=='.')return false;}return true;};
+  if(!clearPath(kingFrom,kingTo)||!clearPath(rookFrom,rookTo))return false;
+  const step=kingTo===kingFrom?0:(kingTo>kingFrom?1:-1),path=[];if(step===0)path.push(kingTo);else for(let x=kingFrom+step;;x+=step){path.push(x);if(x===kingTo)break;}
+  for(const sq of path){const tmp={...s,b:s.b.slice()};tmp.b[kingFrom]='.';tmp.b[rookFrom]='.';tmp.b[sq]=king;if(this._attacked(tmp,sq,-s.t))return false;}
+  const final={...s,b:s.b.slice()};final.b[kingFrom]='.';final.b[rookFrom]='.';final.b[kingTo]=king;final.b[rookTo]=rook;
+  return !this._attacked(final,kingTo,-s.t);
+ }
  _apply(s,m){
-  const [f,t,promo,flag]=m,b=s.b.slice(),piece=b[f],captured=b[t];let c=s.c;b[f]='.';b[t]=promo?(s.t===1?promo.toUpperCase():promo):piece;
-  if(flag==='ep')b[t+16*s.t]='.';
-  if(flag==='castle'){const rf=t>f?f+3:f-4,rt=t>f?f+1:f-1;b[rt]=b[rf];b[rf]='.';}
-  if(piece==='K')c&=~3;if(piece==='k')c&=~12;
-  const rb={119:1,112:2,7:4,0:8};if(piece.toLowerCase()==='r')c&=~(rb[f]||0);if(captured.toLowerCase()==='r')c&=~(rb[t]||0);
-  return {b,t:-s.t,c,ep:piece.toLowerCase()==='p'&&Math.abs(t-f)===32?(t+f)/2:-1,half:piece.toLowerCase()==='p'||captured!=='.'||flag==='ep'?0:s.half+1,full:s.full+(s.t===-1?1:0)};
+  const [f,t,promo,flag]=m,b=s.b.slice(),piece=b[f],captured=b[t];let c=s.c,cr=s.cr?{w:{...s.cr.w},b:{...s.cr.b}}:null;
+  if(flag==='castleK'||flag==='castleQ'){
+   const side=s.t===1?'w':'b',rank=s.t===1?7:0,wing=flag==='castleK'?'K':'Q',rookFile=wing==='K'?cr[side].kRook:cr[side].qRook,rookFrom=rank*16+rookFile,kingTo=rank*16+(wing==='K'?6:2),rookTo=rank*16+(wing==='K'?5:3);
+   b[f]='.';b[rookFrom]='.';b[kingTo]=piece;b[rookTo]=s.t===1?'R':'r';cr[side].qRook=null;cr[side].kRook=null;
+  }else{
+   b[f]='.';b[t]=promo?(s.t===1?promo.toUpperCase():promo):piece;
+   if(flag==='ep')b[t+16*s.t]='.';
+   if(flag==='castle'){const rf=t>f?f+3:f-4,rt=t>f?f+1:f-1;b[rt]=b[rf];b[rf]='.';}
+   if(piece==='K')c&=~3;if(piece==='k')c&=~12;
+   const rb={119:1,112:2,7:4,0:8};if(piece.toLowerCase()==='r')c&=~(rb[f]||0);if(captured.toLowerCase()==='r')c&=~(rb[t]||0);
+   if(cr){const side=s.t===1?'w':'b',other=s.t===1?'b':'w';if(piece.toLowerCase()==='k'){cr[side].qRook=null;cr[side].kRook=null;}if(piece.toLowerCase()==='r'){const file=f&7,rank=f>>4;if(rank===(s.t===1?7:0)){if(file===cr[side].qRook)cr[side].qRook=null;if(file===cr[side].kRook)cr[side].kRook=null;}}if(captured.toLowerCase()==='r'){const file=t&7,rank=t>>4;if(rank===(s.t===1?0:7)){if(file===cr[other].qRook)cr[other].qRook=null;if(file===cr[other].kRook)cr[other].kRook=null;}}}
+  }
+  return {b,t:-s.t,c,cr,ep:piece.toLowerCase()==='p'&&Math.abs(t-f)===32?(t+f)/2:-1,half:piece.toLowerCase()==='p'||captured!=='.'||flag==='ep'?0:s.half+1,full:s.full+(s.t===-1?1:0)};
  }
  _pseudo(s){
   const out=[];for(let f=0;f<128;f++){if(!this._on(f)||this._side(s.b[f])!==s.t)continue;const p=s.b[f].toLowerCase();
@@ -637,23 +701,25 @@ class LocalChess {
     for(const d of [-1,1]){const u=t+d;if(!this._on(u))continue;if(this._side(s.b[u])===-s.t)add(u);else if(u===s.ep&&s.b[u]==='.'&&s.b[u+16*s.t]===(s.t===1?'p':'P'))add(u,'ep');}
    }else{for(const d of this._dirs(p)){for(let t=f+d;this._on(t);t+=d){if(this._side(s.b[t])===s.t)break;add(t);if(s.b[t]!=='.'||p==='n'||p==='k')break;}}
     const home=s.t===1?116:4,rook=s.t===1?'R':'r',bits=s.t===1?[1,2]:[4,8];
-    if(p==='k'&&f===home&&!this._check(s)){if((s.c&bits[0])&&s.b[f+3]===rook&&s.b[f+1]==='.'&&s.b[f+2]==='.'&&!this._attacked(s,f+1,-s.t)&&!this._attacked(s,f+2,-s.t))add(f+2,'castle');if((s.c&bits[1])&&s.b[f-4]===rook&&s.b[f-1]==='.'&&s.b[f-2]==='.'&&s.b[f-3]==='.'&&!this._attacked(s,f-1,-s.t)&&!this._attacked(s,f-2,-s.t))add(f-2,'castle');}
+    if(p==='k'&&s.cr&&f===((s.t===1?7:0)*16+s.cr[s.t===1?'w':'b'].king)){if(this._canCastle960(s,'K'))out.push([f,(s.t===1?7:0)*16+6,'','castleK']);if(this._canCastle960(s,'Q'))out.push([f,(s.t===1?7:0)*16+2,'','castleQ']);}
+    else if(p==='k'&&!s.cr&&f===home&&!this._check(s)){if((s.c&bits[0])&&s.b[f+3]===rook&&s.b[f+1]==='.'&&s.b[f+2]==='.'&&!this._attacked(s,f+1,-s.t)&&!this._attacked(s,f+2,-s.t))add(f+2,'castle');if((s.c&bits[1])&&s.b[f-4]===rook&&s.b[f-1]==='.'&&s.b[f-2]==='.'&&s.b[f-3]==='.'&&!this._attacked(s,f-1,-s.t)&&!this._attacked(s,f-2,-s.t))add(f-2,'castle');}
    }
   }return out;
  }
  _legal(s=this.s){return this._pseudo(s).filter(m=>!this._check(this._apply(s,m),s.t))}
  _san(s,m){const [f,t,promo,flag]=m,p=s.b[f].toUpperCase(),capture=s.b[t]!=='.'||flag==='ep';let text='';
-  if(flag==='castle')text=t>f?'O-O':'O-O-O';else{if(p!=='P'){text=p;const others=this._legal(s).filter(x=>x[0]!==f&&x[1]===t&&s.b[x[0]]===s.b[f]);if(others.length)text+=!others.some(x=>(x[0]&7)===(f&7))?this._sq(f)[0]:!others.some(x=>(x[0]>>4)===(f>>4))?this._sq(f)[1]:this._sq(f);}else if(capture)text=this._sq(f)[0];text+=(capture?'x':'')+this._sq(t)+(promo?'='+promo.toUpperCase():'');}
+  if(flag==='castle'||flag==='castleK'||flag==='castleQ')text=flag==='castleQ'?'O-O-O':flag==='castleK'?'O-O':(t>f?'O-O':'O-O-O');else{if(p!=='P'){text=p;const others=this._legal(s).filter(x=>x[0]!==f&&x[1]===t&&s.b[x[0]]===s.b[f]);if(others.length)text+=!others.some(x=>(x[0]&7)===(f&7))?this._sq(f)[0]:!others.some(x=>(x[0]>>4)===(f>>4))?this._sq(f)[1]:this._sq(f);}else if(capture)text=this._sq(f)[0];text+=(capture?'x':'')+this._sq(t)+(promo?'='+promo.toUpperCase():'');}
   const n=this._apply(s,m);return text+(this._check(n)?this._legal(n).length?'+':'#':'');
  }
- _key(s){return s.b.join('')+s.t+s.c+s.ep}
+ _key(s){return s.b.join('')+s.t+s.c+s.ep+(s.cr?JSON.stringify(s.cr):'')}
  _remember(){const k=this._key(this.s);this.reps[k]=(this.reps[k]||0)+1;}
  turn(){return this.s.t===1?'w':'b'}
- fen(){let rows=[];for(let r=0;r<8;r++){let row='',empty=0;for(let c=0;c<8;c++){const p=this.s.b[r*16+c];if(p==='.')empty++;else{if(empty)row+=empty;empty=0;row+=p;}}if(empty)row+=empty;rows.push(row);}const c=this.s.c,cast=(c&1?'K':'')+(c&2?'Q':'')+(c&4?'k':'')+(c&8?'q':'');return `${rows.join('/')} ${this.turn()} ${cast||'-'} ${this.s.ep<0?'-':this._sq(this.s.ep)} ${this.s.half} ${this.s.full}`;}
+ fen(){let rows=[];for(let r=0;r<8;r++){let row='',empty=0;for(let c=0;c<8;c++){const p=this.s.b[r*16+c];if(p==='.')empty++;else{if(empty)row+=empty;empty=0;row+=p;}}if(empty)row+=empty;rows.push(row);}const c=this.s.c;let cast=this.s.cr?((this.s.cr.w.kRook!==null?String.fromCharCode(65+this.s.cr.w.kRook):'')+(this.s.cr.w.qRook!==null?String.fromCharCode(65+this.s.cr.w.qRook):'')+(this.s.cr.b.kRook!==null?String.fromCharCode(97+this.s.cr.b.kRook):'')+(this.s.cr.b.qRook!==null?String.fromCharCode(97+this.s.cr.b.qRook):'')):((c&1?'K':'')+(c&2?'Q':'')+(c&4?'k':'')+(c&8?'q':''));return `${rows.join('/')} ${this.turn()} ${cast||'-'} ${this.s.ep<0?'-':this._sq(this.s.ep)} ${this.s.half} ${this.s.full}`;}
  board(){return Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>{const p=this.s.b[r*16+c];return p==='.'?null:{type:p.toLowerCase(),color:p===p.toUpperCase()?'w':'b'};}));}
  get(sq){const p=this.s.b[this._idx(sq)];return p==='.'?null:{type:p.toLowerCase(),color:p===p.toUpperCase()?'w':'b'};}
- moves(opts={}){let ms=this._legal();if(opts.square)ms=ms.filter(m=>this._sq(m[0])===opts.square);return ms.map(m=>({from:this._sq(m[0]),to:this._sq(m[1]),promotion:m[2]||undefined,flags:m[3]==='ep'?'e':m[3]==='castle'?'k':(this.s.b[m[1]]!=='.'?'c':'n'),san:this._san(this.s,m),color:this.turn(),piece:this.s.b[m[0]].toLowerCase(),captured:this.s.b[m[1]]==='.'?undefined:this.s.b[m[1]].toLowerCase()}));}
- move(o){const from=typeof o==='string'?o.slice(0,2):o.from,to=typeof o==='string'?o.slice(2,4):o.to,promo=(typeof o==='string'?o[4]:o.promotion)||'q';const m=this._legal().find(x=>this._sq(x[0])===from&&this._sq(x[1])===to&&(!x[2]||x[2]===promo));if(!m)return null;const san=this._san(this.s,m),obj={from,to,promotion:m[2]||undefined,flags:m[3]==='ep'?'e':m[3]==='castle'?'k':(this.s.b[m[1]]!=='.'?'c':'n'),san,color:this.turn(),piece:this.s.b[m[0]].toLowerCase(),captured:this.s.b[m[1]]==='.'?undefined:this.s.b[m[1]].toLowerCase()};this.s=this._apply(this.s,m);this.hist.push(obj);this._remember();return obj;}
+ attackSquares(color){const side=color==='w'?1:-1,out=new Set();for(let f=0;f<128;f++){if(!this._on(f)||this._side(this.s.b[f])!==side)continue;const p=this.s.b[f].toLowerCase();if(p==='p'){for(const d of [-1,1]){const t=f-16*side+d;if(this._on(t))out.add(this._sq(t));}continue;}for(const d of this._dirs(p)){for(let t=f+d;this._on(t);t+=d){out.add(this._sq(t));if(this.s.b[t]!=='.'||p==='n'||p==='k')break;}}}return out;}
+ moves(opts={}){let ms=this._legal();if(opts.square)ms=ms.filter(m=>this._sq(m[0])===opts.square);return ms.map(m=>{const castle=m[3]==='castleK'||m[3]==='castleQ',side=this.s.t===1?'w':'b',rank=this.s.t===1?7:0,rookFile=castle?(m[3]==='castleK'?this.s.cr[side].kRook:this.s.cr[side].qRook):null;return {from:this._sq(m[0]),to:castle?this._sq(rank*16+rookFile):this._sq(m[1]),promotion:m[2]||undefined,flags:m[3]==='ep'?'e':m[3]==='castle'||castle?'k':(this.s.b[m[1]]!=='.'?'c':'n'),san:this._san(this.s,m),color:this.turn(),piece:this.s.b[m[0]].toLowerCase(),captured:castle?undefined:(this.s.b[m[1]]==='.'?undefined:this.s.b[m[1]].toLowerCase())};});}
+ move(o){const from=typeof o==='string'?o.slice(0,2):o.from,to=typeof o==='string'?o.slice(2,4):o.to,promo=(typeof o==='string'?o[4]:o.promotion)||'q',legal=this._legal();let m=null;if(this.s.cr){const rank=this.s.t===1?7:0,side=this.s.t===1?'w':'b',kingFrom=this.s.cr[side].king+rank*16,rookFromK=this.s.cr[side].kRook===null?null:this.s.cr[side].kRook+rank*16,rookFromQ=this.s.cr[side].qRook===null?null:this.s.cr[side].qRook+rank*16;if(from===this._sq(kingFrom)){if(rookFromK!==null&&to===this._sq(rookFromK))m=legal.find(x=>x[3]==='castleK');if(!m&&rookFromQ!==null&&to===this._sq(rookFromQ))m=legal.find(x=>x[3]==='castleQ');}}if(!m)m=legal.find(x=>this._sq(x[0])===from&&this._sq(x[1])===to&&(!x[2]||x[2]===promo));if(!m)return null;const castle=m[3]==='castleK'||m[3]==='castleQ',san=this._san(this.s,m),actualTo=this._sq(m[1]),obj={from:this._sq(m[0]),to:actualTo,promotion:m[2]||undefined,flags:m[3]==='ep'?'e':m[3]==='castle'||castle?'k':(this.s.b[m[1]]!=='.'?'c':'n'),san,color:this.turn(),piece:this.s.b[m[0]].toLowerCase(),captured:castle?undefined:(this.s.b[m[1]]==='.'?undefined:this.s.b[m[1]].toLowerCase())};this.s=this._apply(this.s,m);this.hist.push(obj);this._remember();return obj;}
 
  chaosMoves(){const out=[];for(let f=0;f<128;f++){if(!this._on(f)||this._side(this.s.b[f])!==this.s.t)continue;const p=this.s.b[f].toLowerCase();for(let t=0;t<128;t++){if(!this._on(t)||t===f||this._side(this.s.b[t])===this.s.t||this.s.b[t].toLowerCase()==='k')continue;let promo='';if(p==='p'&&(t>>4===0||t>>4===7))promo='q';out.push({from:this._sq(f),to:this._sq(t),promotion:promo||undefined,piece:p,captured:this.s.b[t]==='.'?undefined:this.s.b[t].toLowerCase()});}
    // Snowy's special castling: any non-king piece may lead, and any friendly piece may be the companion.
@@ -673,6 +739,7 @@ let bobGame=null,bobTimer=null,bobSeconds=0,bobPlayerSeconds=0,bobBotSeconds=0,b
 let bobSide='w',bobElo=1200,bobClockEnabled=true,bobSelected=null,bobArrows=[],bobArrowStart=null,bobPointerDown=false,bobThinking=false;
 let bobHistory=[],bobLastMove=null,bobGameOver=false,bobTimeControl=1,bobTimeSeconds=60,bobTimeMode='preset',bobLongPressed=false;
 let activeBot='bob',trainerMode=false,adminMode=false,engineRequestId=0;
+let gameMode='classic';
 const pieces2d={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
 function setTheme(theme){document.body.dataset.theme=theme;try{localStorage.setItem('kyroxTheme',theme);}catch(e){}}
 function setInterfaceTheme(name){if(!['normal','newyear','halloween'].includes(name))name='normal';document.body.dataset.interface=name;if(window.__kyroxAudioReady)musicStep=0;const fx=$('seasonFx');if(fx){fx.innerHTML='';const count=name==='newyear'?34:name==='halloween'?12:0;for(let i=0;i<count;i++){const el=document.createElement('span');el.className='particle';el.textContent=name==='newyear'?(i%4===0?'❄':'✻'):'🦇';el.style.setProperty('--x',(Math.random()*100)+'%');el.style.setProperty('--size',(name==='newyear'?9+Math.random()*15:17+Math.random()*17)+'px');el.style.setProperty('--opacity',(.35+Math.random()*.55).toFixed(2));el.style.setProperty('--duration',(name==='newyear'?8+Math.random()*12:12+Math.random()*14)+'s');el.style.setProperty('--delay',(-Math.random()*22)+'s');el.style.setProperty('--drift',(Math.random()*100-50)+'px');fx.appendChild(el);}}try{localStorage.setItem('kyroxInterface',name);}catch(e){}}
@@ -684,7 +751,7 @@ let audioContext=null,soundEnabled=true,musicEnabled=true,musicMaster=null,music
 try{soundEnabled=localStorage.getItem('kyroxSounds')!=='off';musicEnabled=localStorage.getItem('kyroxMusic')!=='off';}catch(e){}
 $('soundEnabled').checked=soundEnabled;$('musicEnabled').checked=musicEnabled;
 $('experimentalEnabled').checked=experimentalEnabled;
-function syncExperimentalEngineOptions(){document.querySelectorAll('[data-experimental-engine]').forEach(o=>{o.hidden=!experimentalEnabled;o.disabled=!experimentalEnabled;});}
+function syncExperimentalEngineOptions(){document.querySelectorAll('[data-experimental-engine]').forEach(o=>{o.hidden=!experimentalEnabled;o.disabled=!experimentalEnabled;});syncChoiceButtons?.();}
 function syncAdminModeVisibility(){const label=$('adminModeLabel');if(label)label.style.display=experimentalEnabled?'flex':'none';}
 syncExperimentalEngineOptions();syncAdminModeVisibility();
 if(!experimentalEnabled&&$('engineBuild').selectedOptions[0]?.dataset.experimentalEngine!==undefined)$('engineBuild').value='full';
@@ -756,10 +823,38 @@ function addKittyOption(){if(!$('botSelect').querySelector('option[value="kitty"
 if(kittyUnlocked)addKittyOption();
 function addUnlockedBotOptions(){[['hikaruX',hikaruXUnlocked,'⚡ Хикару X — настраиваемая сила'],['magnusX',magnusXUnlocked,'🧠 Магнус X — настраиваемая сила']].forEach(([id,yes,label])=>{if(yes&&!$('botSelect').querySelector('option[value="'+id+'"]')){const o=document.createElement('option');o.value=id;o.textContent=label;$('botSelect').appendChild(o);}});}
 addUnlockedBotOptions();
+function syncChoiceButtons(){
+ const getText=id=>{const el=$(id);return el?.selectedOptions?.[0]?.textContent?.trim()||'Выбрать';};
+ if($('botChoiceOpen'))$('botChoiceOpen').textContent=getText('botSelect');
+ if($('engineChoiceOpen'))$('engineChoiceOpen').textContent=getText('engineBuild');
+ if($('sideChoiceOpen'))$('sideChoiceOpen').textContent=getText('playerSide');
+ if($('modeChoiceOpen'))$('modeChoiceOpen').textContent=getText('gameModeSelect');
+}
+function openChoiceModal(selectId,title){
+ const select=$(selectId);if(!select)return;const modal=$('choiceModal'),list=$('choiceModalOptions');$('choiceModalTitle').textContent=title;list.innerHTML='';
+ [...select.options].filter(o=>!o.hidden&&!o.disabled).forEach(o=>{const b=document.createElement('button');b.type='button';b.className='choice-option'+(o.value===select.value?' selected':'');const text=document.createElement('span');text.textContent=o.textContent.trim();const check=document.createElement('b');check.textContent=o.value===select.value?'✓':'';b.append(text,check);b.addEventListener('click',()=>{select.value=o.value;select.dispatchEvent(new Event('change',{bubbles:true}));syncChoiceButtons();modal.hidden=true;});list.appendChild(b);});modal.hidden=false;list.scrollTop=0;
+}
+function closeChoiceModal(){$('choiceModal').hidden=true;}
+$('botChoiceOpen').addEventListener('click',()=>openChoiceModal('botSelect','Выбор соперника'));
+$('engineChoiceOpen').addEventListener('click',()=>openChoiceModal('engineBuild','Выбор движка'));
+$('sideChoiceOpen').addEventListener('click',()=>openChoiceModal('playerSide','Выбор цвета фигур'));
+$('modeChoiceOpen').addEventListener('click',()=>openChoiceModal('gameModeSelect','Выбор режима'));
+$('choiceModalClose').addEventListener('click',closeChoiceModal);
+$('choiceModal').addEventListener('click',e=>{if(e.target===$('choiceModal'))closeChoiceModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('choiceModal').hidden)closeChoiceModal();});
+$('gameModeSelect').addEventListener('change',e=>{const help={classic:'Обычные шахматы по классическим правилам.',960:'Случайная стартовая расстановка из 960 легальных позиций Фишера. Рокировка адаптирована под Chess960.',fog:'Половина соперника скрыта. Твои фигуры открывают клетки, которые атакуют.'};$('gameModeHelp').textContent=help[e.target.value]||help.classic;syncChoiceButtons();});
+$('playerSide').addEventListener('change',syncChoiceButtons);
+$('botSelect').addEventListener('change',syncChoiceButtons);
+$('engineBuild').addEventListener('change',syncChoiceButtons);
+
+function syncOldChoiceView(){const on=$('oldChoiceView').checked;document.body.dataset.oldChoices=on?'true':'false';$('brandTitle').textContent=on?'Chess Profile Analyzer':'Bob Chess';$('brandEyebrow').hidden=!on;try{localStorage.setItem('bobOldChoiceView',on?'1':'0');}catch(_){} }
+try{$('oldChoiceView').checked=localStorage.getItem('bobOldChoiceView')==='1';}catch(_){}
+$('oldChoiceView').addEventListener('change',syncOldChoiceView);syncOldChoiceView();syncChoiceButtons();
+
 function syncBotCard(){
  const b=botProfiles[activeBot]||botProfiles.bob;
  $('selectedBotIcon').textContent=b.icon;$('selectedBotName').textContent=b.name;$('selectedBotDesc').textContent=b.desc;
- $('botChoiceDescription').textContent=b.desc;
+ $('botChoiceDescription').textContent=b.desc;syncChoiceButtons();
  $('startBobGame').textContent='Начать партию с '+b.name;
  const slider=$('bobElo'),wrap=slider.closest('.range-line'),label=slider.closest('.game-config').querySelector('label[for="bobElo"]');
  slider.disabled=isStaticBot();wrap.classList.toggle('rating-frozen',isStaticBot());
@@ -781,7 +876,7 @@ $('engineBuild').addEventListener('change',e=>{
  if(e.target.selectedOptions[0]?.dataset.experimentalEngine!==undefined&&!experimentalEnabled){e.target.value='full';return;}
  engineBuild=e.target.value;
  if(engineWorker){try{engineWorker.terminate();}catch(_){}engineWorker=null;engineReadyPromise=null;engineCurrent=null;}
- const help={full:'Stockfish 19 Full — максимальная стандартная сборка (~94 МБ).',lite:'Stockfish 19 Lite — компактная сборка (~1,7 МБ).',lozza:'Lozza NNUE — экспериментальный JavaScript-движок.',sf18:'Stockfish 18 Full — предыдущая полная NNUE-сборка.',sf17:'Stockfish 17.1 Full — более старая полная NNUE-сборка.',fairy:'Fairy-Stockfish NNUE — экспериментальная WASM-сборка с поддержкой вариантов.'};
+ const help={full:'Stockfish 19 Full — максимальная стандартная сборка (~94 МБ).',lite:'Stockfish 19 Lite — компактная сборка (~1,7 МБ).',asm:'Stockfish 19 ASM-JS — работает без WebAssembly, но заметно медленнее; резервный вариант.',lozza:'Lozza NNUE — экспериментальный JavaScript-движок.',sf18:'Stockfish 18 Full — предыдущая полная NNUE-сборка.',sf17:'Stockfish 17.1 Full — более старая полная NNUE-сборка.',fairy:'Fairy-Stockfish NNUE — экспериментальная WASM-сборка с поддержкой вариантов.'};
  $('engineBuildHelp').textContent=help[engineBuild]||'Движок загружается при первом запуске партии.';
 });
 $('trainerMode').addEventListener('change',e=>{trainerMode=e.target.checked;});
@@ -825,19 +920,33 @@ function renderArrows(){
   const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('class','user-arrow');svg.appendChild(l);
  });
 }
+function fogVisibleSquares(color){
+ const visible=new Set(),board=bobGame.board(),attacks=bobGame.attackSquares(color);
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const sq='abcdefgh'[c]+(8-r),piece=board[r][c],ownHalf=color==='w'?r>=4:r<=3;
+  if(ownHalf||attacks.has(sq)||(piece&&piece.color===color))visible.add(sq);
+ }
+ return visible;
+}
+function fogFenForSide(color){
+ const board=bobGame.board(),visible=fogVisibleSquares(color),rows=[];
+ for(let r=0;r<8;r++){let row='',empty=0;for(let c=0;c<8;c++){const sq='abcdefgh'[c]+(8-r);let p=board[r][c];if(p&&p.color!==color&&!visible.has(sq)&&p.type!=='k')p=null;const ch=p?(p.color==='w'?p.type.toUpperCase():p.type):'.';if(ch==='.')empty++;else{if(empty)row+=empty;empty=0;row+=ch;}}if(empty)row+=empty;rows.push(row);}
+ return `${rows.join('/')} ${color} - - 0 1`;
+}
+
 function renderBobBoard(){
  if(!bobGame)return;
- const board=bobGame.board(),legal=bobSelected?bobGame.moves({square:bobSelected,verbose:true}):[];
+ const board=bobGame.board(),fogVisible=gameMode==='fog'?fogVisibleSquares(bobSide):null,legal=bobSelected?bobGame.moves({square:bobSelected,verbose:true}):[];
  const adminMoves=adminMode&&bobSelected?bobGame.chaosMoves().filter(m=>m.from===bobSelected):[];
- const legalTo=new Set((adminMode?adminMoves:legal).map(m=>m.to));
+ const shownMoves=adminMode?adminMoves:legal,legalTo=new Set(shownMoves.map(m=>m.to));
  let rows='';
  for(let vr=0;vr<8;vr++)for(let vc=0;vc<8;vc++){
   const r=bobSide==='w'?vr:7-vr,c=bobSide==='w'?vc:7-vc;
   const square='abcdefgh'[c]+(8-r),piece=board[r][c],selected=square===bobSelected;
   const last=bobLastMove&&(square===bobLastMove.from||square===bobLastMove.to);
-  const target=legalTo.has(square),capture=target&&!!piece;
-  rows+=`<div class="game-square ${((r+c)%2===0)?'light':'dark'} ${selected?'selected':''} ${last?(square===bobLastMove.from?'last-from':'last-to'):''} ${target?(capture?'capture':'legal'):''}" data-square="${square}" role="button" aria-label="${square}">
-   ${piece?`<span class="game-piece ${piece.color==='b'?'piece-black':'piece-white'}" style="color:${piece.color==='w'?'#fffdf4':'#191b20'}">${pieces2d[piece.color][piece.type]}</span>`:''}
+  const target=legalTo.has(square),castleTarget=shownMoves.some(m=>m.to===square&&m.flags==='k'),capture=target&&!!piece&&!castleTarget,visible=gameMode!=='fog'||fogVisible.has(square),shownPiece=visible?piece:null;
+  rows+=`<div class="game-square ${((r+c)%2===0)?'light':'dark'} ${!visible?'fogged':''} ${selected?'selected':''} ${last?(square===bobLastMove.from?'last-from':'last-to'):''} ${target&&visible?(capture?'capture':'legal'):''}" data-square="${square}" role="button" aria-label="${visible?square+' открыта': 'Клетка в тумане'}">
+   ${!visible?'<span class="fog-mask">🌫️</span>':shownPiece?`<span class="game-piece ${shownPiece.color==='b'?'piece-black':'piece-white'}" style="color:${shownPiece.color==='w'?'#fffdf4':'#191b20'}">${pieces2d[shownPiece.color][shownPiece.type]}</span>`:''}
    ${vc===0?`<span class="game-coord">${8-r}</span>`:''}${vr===7?`<span class="game-coord" style="left:auto;right:4px;top:auto;bottom:2px">${'abcdefgh'[c]}</span>`:''}
   </div>`;
  }
@@ -860,6 +969,7 @@ function renderBobBoard(){
  renderArrows();renderBobMoves();updateClocks();
 }
 function handleBobSquare(square){
+ if(gameMode==='fog'&&!fogVisibleSquares(bobSide).has(square))return;
  if(bobGameOver||bobThinking||bobGame.turn()!==bobSide)return;
  const piece=bobGame.get(square);
  if(bobSelected){
@@ -918,6 +1028,7 @@ function candidateIsSacrifice(fen,uci){
  }catch(e){return false;}
 }
 function chooseEngineCandidate(result,fen){
+ if(gameMode==='960')return result.bestmove; // Chess.js 0.10 cannot parse Shredder-FEN/Chess960 castling rights.
  const list=(result.candidates||[]).filter(x=>x.pv&&x.pv.length).sort((a,b)=>b.cp-a.cp);
  const behavior=activeBot==='turk'?activeTurkStyle:activeBot;
  if(['astra','kitty','hikaru','magnus','hikaruX','magnusX'].includes(behavior)||!list.length)return result.bestmove;
@@ -938,6 +1049,7 @@ function chooseEngineCandidate(result,fen){
 }
 function chooseEkoMove(){
  const moves=bobGame.moves({verbose:true});if(!moves.length)return null;
+ if(gameMode==='fog')return moves[Math.floor(Math.random()*moves.length)];
  // Еко — намеренно слабый учебный соперник: чаще выбирает случайный тихий ход.
  const quiet=moves.filter(m=>!m.captured&&!m.promotion&&!m.san.includes('+'));
  const disciplinedChance=Math.max(.02,Math.min(.18,(bobElo-100)/18000));
@@ -948,7 +1060,7 @@ function chooseEkoMove(){
 async function makeBobMove(){
  if(!bobGame||bobGameOver||bobThinking||bobGame.turn()===bobSide)return;
  if(activeBot==='ducky'){finishBobGame('Дакки сдаётся. Он же цыплёнок! Ты победил! 🐣');return;}
- if(activeBot==='snowy'){bobThinking=true;$('bobThinking').textContent='Сноуи колдует над шахматной доской…';const options=bobGame.chaosMoves();if(options.length){const chosen=options[Math.floor(Math.random()*options.length)];const played=bobGame.moveUnorthodox(chosen);if(played){bobLastMove=played;playMoveSound(played);$('bobThinking').textContent='Сноуи сыграл '+played.san+' · ход вне обычных правил!';bobThinking=false;afterBobMove(false);return;}}bobThinking=false;finishBobGame('Сноуи растерялся и не смог поколдовать.');return;}
+ if(activeBot==='snowy'){bobThinking=true;$('bobThinking').textContent='Сноуи колдует над шахматной доской…';const options=gameMode==='fog'?bobGame.moves({verbose:true}):bobGame.chaosMoves();if(options.length){const chosen=options[Math.floor(Math.random()*options.length)];const played=gameMode==='fog'?bobGame.move({from:chosen.from,to:chosen.to,promotion:chosen.promotion||'q'}):bobGame.moveUnorthodox(chosen);if(played){bobLastMove=played;playMoveSound(played);$('bobThinking').textContent='Сноуи сыграл '+played.san+' · ход вне обычных правил!';bobThinking=false;afterBobMove(false);return;}}bobThinking=false;finishBobGame('Сноуи растерялся и не смог поколдовать.');return;}
  if(activeBot==='enpassant'){const epMoves=bobGame.moves({verbose:true}).filter(m=>m.flags==='e');if(epMoves.length){bobThinking=true;const ep=epMoves[Math.floor(Math.random()*epMoves.length)];const played=bobGame.move({from:ep.from,to:ep.to,promotion:ep.promotion||'q'});if(played){bobLastMove=played;playMoveSound(played);$('bobThinking').textContent='En Passant сыграл '+played.san+' · взятие на проходе! ♟️';bobThinking=false;afterBobMove(false);return;}bobThinking=false;}}
  if(activeBot==='eko'){
   bobThinking=true;$('bobThinking').textContent='Еко пытается придумать ход…';
@@ -959,8 +1071,9 @@ async function makeBobMove(){
  bobThinking=true;$('bobThinking').textContent='Загрузка '+engineDisplayName()+'…';$('bobGameState').textContent='Ход '+botProfiles[activeBot].name+'…';
  let move=null,engineUsed=false;
  try{
-  const fen=bobGame.fen();
+  const botSide=bobSide==='w'?'b':'w';const fen=gameMode==='fog'?fogFenForSide(botSide):bobGame.fen();
   await initEngine();
+  engineWorker.postMessage('setoption name UCI_Chess960 value '+(gameMode==='960'?'true':'false'));
   const behavior=activeBot==='turk'?activeTurkStyle:activeBot;
   const rating=activeBot==='turk'?turkRating:bobElo;
   const isHikaru=activeBot==='hikaru',isMagnus=activeBot==='magnus',isHikaruX=activeBot==='hikaruX',isMagnusX=activeBot==='magnusX';
@@ -975,10 +1088,11 @@ async function makeBobMove(){
   const result=await engineSearch(fen,searchDepth,eliteThinkMs);
   const uci=chooseEngineCandidate(result,fen);
   if(uci)move=bobGame.move(uciMoveToObject(uci));
+  if(!move&&gameMode==='fog'){const legal=bobGame.moves({verbose:true});if(legal.length){const pick=legal[Math.floor(Math.random()*legal.length)];move=bobGame.move({from:pick.from,to:pick.to,promotion:pick.promotion||'q'});}}
   engineUsed=!!move;
  }catch(e){
   try{engineWorker?.postMessage('stop');}catch(_){}
-  const fallback=chooseLocalBobMove();if(fallback)move=bobGame.move({from:fallback.from,to:fallback.to,promotion:fallback.promotion||'q'});
+  const fallback=gameMode==='fog'?(bobGame.moves({verbose:true})[Math.floor(Math.random()*bobGame.moves({verbose:true}).length)]||null):chooseLocalBobMove();if(fallback)move=bobGame.move({from:fallback.from,to:fallback.to,promotion:fallback.promotion||'q'});
   $('bobThinking').textContent=engineDisplayName()+' недоступен — резервный режим. '+(move?'':'Ошибка: '+e.message);
  }
  if(!move){finishBobGame('Не удалось получить ход движка. Попробуй перезапустить партию.');bobThinking=false;return;}
@@ -991,12 +1105,17 @@ async function hintBestMove(){
  const button=$('hintMove');button.disabled=true;$('bobThinking').textContent=engineDisplayName()+' ищет лучший ход…';
  try{
   await initEngine();
+  engineWorker.postMessage('setoption name UCI_Chess960 value '+(gameMode==='960'?'true':'false'));
   engineWorker.postMessage('setoption name Skill Level value 20');
   engineWorker.postMessage('setoption name MultiPV value 1');
-  const res=await engineSearch(bobGame.fen(),20);
+  const hintFen=gameMode==='fog'?fogFenForSide(bobSide):bobGame.fen();
+  const res=await engineSearch(hintFen,20);
   if(!res.bestmove||res.bestmove==='(none)')throw new Error('В этой позиции нет доступного хода.');
-  const c=new Chess(bobGame.fen()),m=c.move(uciMoveToObject(res.bestmove));
-  $('bobThinking').innerHTML=`<b>Подсказка ${engineDisplayName()}:</b> ${esc(m?.san||res.bestmove)} <span class="muted">· глубина ${res.depth||20}</span><br><span class="muted">Ход не сделан автоматически — решать тебе.</span>`;
+  let hintSan=res.bestmove;
+  if(gameMode==='960'){
+   const clone=Object.create(LocalChess.prototype);clone.variant=bobGame.variant;clone.s={...bobGame.s,b:bobGame.s.b.slice(),cr:bobGame.s.cr?{w:{...bobGame.s.cr.w},b:{...bobGame.s.cr.b}}:null};clone.hist=[];clone.reps={};const cm=clone.move(uciMoveToObject(res.bestmove));if(cm)hintSan=cm.san;
+  }else{const c=new Chess(hintFen),m=c.move(uciMoveToObject(res.bestmove));hintSan=m?.san||res.bestmove;}
+  $('bobThinking').innerHTML=`<b>Подсказка ${engineDisplayName()}:</b> ${esc(hintSan)} <span class="muted">· глубина ${res.depth||20}</span><br><span class="muted">Ход не сделан автоматически — решать тебе.</span>`;
   $('bobGameState').textContent='Подсказка готова.';
  }catch(e){$('bobThinking').textContent='Не удалось получить подсказку: '+e.message;}
  finally{button.disabled=false;}
@@ -1006,14 +1125,14 @@ function finishBobGame(message,outcome='draw'){
  if(outcome==='win'&&bobTimeSeconds===60){if(activeBot==='hikaru'&&!hikaruXUnlocked){hikaruXUnlocked=true;try{localStorage.setItem('kyroxHikaruX','yes');}catch(_){}addUnlockedBotOptions();message+='\n\n⚡ Хикару X разблокирован!';}if(activeBot==='magnus'&&!magnusXUnlocked){magnusXUnlocked=true;try{localStorage.setItem('kyroxMagnusX','yes');}catch(_){}addUnlockedBotOptions();message+='\n\n🧠 Магнус X разблокирован!';}}$('bobResult').hidden=false;$('bobResult').textContent=message;$('bobGameState').textContent='Партия завершена';renderBobBoard();
 }
 function newBobGame(){
- stopBobClock();activeBot=$('botSelect').value;bobElo=Number($('bobElo').value);bobSide=$('playerSide').value;trainerMode=$('trainerMode').checked;engineBuild=$('engineBuild').value;
+ stopBobClock();activeBot=$('botSelect').value;bobElo=Number($('bobElo').value);bobSide=$('playerSide').value;trainerMode=$('trainerMode').checked;engineBuild=$('engineBuild').value;gameMode=$('gameModeSelect')?.value||'classic';
  if(activeBot==='turk'){activeTurkStyle=['bob','fischer','astra'][Math.floor(Math.random()*3)];turkRating=100+Math.floor(Math.random()*125)*25;}
  if(activeBot==='hikaru')bobElo=2786;if(activeBot==='magnus')bobElo=2875;
  bobClockEnabled=bobTimeSeconds!==0;bobPlayerSeconds=bobTimeSeconds;bobBotSeconds=bobTimeSeconds;
- bobGame=new LocalChess();bobLastMove=null;bobSelected=null;bobArrows=[];bobGameOver=false;bobThinking=false;
+ bobGame=new LocalChess(gameMode==='960'?'960':'classic');bobLastMove=null;bobSelected=null;bobArrows=[];bobGameOver=false;bobThinking=false;
  const shownRating=activeBot==='hikaru'?'2786':activeBot==='magnus'?'2875':activeBot==='turk'?'????':activeBot==='ducky'?'−25':activeBot==='kitty'?'1':activeBot==='snowy'?'непредсказуемый хаос':activeBot==='eko'?'учебный уровень':activeBot==='astra'?'максимальная сила':bobElo+' · ориентировочно';
  $('bobResult').hidden=true;$('bobResult').textContent='';const engineLabel=activeBot==='eko'?'локальный учебный режим':activeBot==='ducky'?'сдаётся без хода':activeBot==='snowy'?'хаотичная логика':engineDisplayName();$('bobStrengthLabel').textContent=`${shownRating}${activeBot==='kitty'?' · сила 4000':activeBot==='turk'?' · случайный стиль и сила':''} · ${engineLabel}`;$('activeBotIcon').textContent=botProfiles[activeBot].icon;$('activeBotName').textContent=botProfiles[activeBot].name;$('hintMove').hidden=!trainerMode;$('hintMove').disabled=false;
- $('bobGameMeta').textContent=`${botProfiles[activeBot].name} · ${formatTimeControl()} · ${bobSide==='w'?'Ты белыми':'Ты чёрными'} · ${trainerMode?'режим тренера':'обычная партия'}${adminMode?' · режим админа':''}`;
+ $('bobGameMeta').textContent=`${gameMode==='960'?'Шахматы-960':gameMode==='fog'?'Туман войны':'Классика'} · ${botProfiles[activeBot].name} · ${formatTimeControl()} · ${bobSide==='w'?'Ты белыми':'Ты чёрными'} · ${trainerMode?'режим тренера':'обычная партия'}${adminMode?' · режим админа':''}`;$('fogNote').hidden=gameMode!=='fog';
  $('bobThinking').textContent=botProfiles[activeBot].name+' готов. Удачной партии!';$('bobGameState').textContent=bobSide==='w'?'Твой ход.':botProfiles[activeBot].name+' начинает белыми…';
  $('gameLaunch').hidden=true;$('bobGame').hidden=false;setMusicMode('game');renderBobBoard();startBobClock();
  if(bobSide==='b')setTimeout(makeBobMove,350);
