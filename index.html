@@ -313,7 +313,7 @@ body[data-old-choices="true"] .choice-control select{display:block}
 
 
 <section class="panel" id="changelog" hidden style="margin:16px 0">
- <div class="changelog-entry"><h4>🌐 Версия 7.1.0 Beta</h4><div class="muted">Первый тестовый онлайн-мультиплеер</div><ul><li>Создание комнат по коду и подключение второго игрока.</li><li>Автоматическое распределение белых и чёрных фигур.</li><li>Передача ходов через Supabase Realtime и восстановление партии из истории ходов.</li><li>Онлайн-режим пока поддерживает классические шахматы без рейтинга и часов.</li></ul></div><div class="changelog-entry"><h4>🚀 Версия 7.0.0 Beta</h4><div class="muted">Мобильная подготовка и система аккаунтов</div><ul><li>Добавлено окно аккаунта с регистрацией по email и паролю, входом и выходом.</li><li>Добавлено подключение к Supabase через Project URL и Publishable Key.</li><li>Добавлен просмотр публичного никнейма и базовой статистики профиля.</li><li>Игра с ботами остаётся доступной без регистрации.</li></ul></div>
+ <div class="changelog-entry"><h4>🌐 Версия 7.1.0 Beta</h4><div class="muted">Первый тестовый онлайн-мультиплеер</div><ul><li>Создание комнат по коду и подключение второго игрока.</li><li>Автоматическое распределение белых и чёрных фигур.</li><li>Передача ходов через Supabase Realtime: ход применяется прямо из события, без повторной загрузки всей истории.</li><li>История запрашивается только для новых ходов или восстановления после переподключения; добавлена очередь событий для защиты от гонок.</li><li>Онлайн-режим пока поддерживает классические шахматы без рейтинга и часов.</li></ul></div><div class="changelog-entry"><h4>🚀 Версия 7.0.0 Beta</h4><div class="muted">Мобильная подготовка и система аккаунтов</div><ul><li>Добавлено окно аккаунта с регистрацией по email и паролю, входом и выходом.</li><li>Добавлено подключение к Supabase через Project URL и Publishable Key.</li><li>Добавлен просмотр публичного никнейма и базовой статистики профиля.</li><li>Игра с ботами остаётся доступной без регистрации.</li></ul></div>
  <div class="viewer-head"><div><h2 style="margin:0">История обновлений</h2><div class="muted">Путь проекта от 1.0 до 6.8.1</div></div><button id="closeChangelog" type="button" style="background:var(--panel2);color:var(--text);border:1px solid var(--line)">Закрыть</button></div>
  <div class="changelog-entry"><h4>🚀 Версия 7.0.0</h4><div class="muted">Bob Chess — первый релиз</div><ul><li>Добавлены режимы Классика, Шахматы-960 и Туман войны.</li><li>Переработаны окна выбора соперника, движка, цвета и режима; доступен переключатель старого вида.</li><li>Добавлен выбор движка для анализа и Stockfish 19 ASM.</li><li>Улучшена обработка ошибок загрузки Stockfish 19 Full с автоматическим переходом на Lite.</li><li>Название проекта обновлено до Bob Chess.</li></ul></div><div class="changelog-entry"><h4>💠 Версия 6.8.1</h4><div class="muted">Новые режимы и соперник</div><ul><li>Контроль времени подписан в формате 1+0 Пуля, 3+0 Блиц и 10+0 Рапид.</li><li>Добавлен ♟️ En Passant: при любой возможности он предпочитает взятие на проходе, даже если доступен более сильный ход.</li><li>Добавлен экспериментальный режим админа: позволяет игроку выполнять нестандартные ходы по механике Сноуи.</li></ul></div><div class="changelog-entry"><h4>♟️ Версия 6.8</h4><div class="muted">Улучшенная читаемость, более сильные соперники и новые экспериментальные движки</div><ul><li>Добавлен контрастный контур шахматных фигур: белые фигуры получили тёмную обводку, чёрные — светлую.</li><li>Исправлена видимость логотипа верблюда в светлой теме.</li><li>Добавлена полноценная светлая хэллоуинская палитра — бело-оранжевая.</li><li>Хикару и Магнус используют максимальный уровень движка и больше времени на расчёт; Магнус рассчитывает дольше. Для них отключен выбор случайных «форсирующих» ходов — выбирается лучший найденный ход.</li><li>В экспериментальные функции добавлены браузерные сборки Stockfish 18 Full, Stockfish 17.1 Full и Fairy-Stockfish NNUE. <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish.js — GPL-3.0</a>; <a href="https://github.com/fairy-stockfish/Fairy-Stockfish" target="_blank" rel="noopener">Fairy-Stockfish — GPL-3.0</a>.</li><li>Экспериментальные движки загружаются по требованию и не увеличивают размер HTML-файла.</li></ul></div><div class="changelog-entry"><h4>🚀 Версия 6.550</h4><div class="muted">Новые соперники, звуковые темы и экспериментальный движок</div><ul><li>Сноуи получил ещё более свободные ходы: короли могут стоять рядом, доступны необычные рокировки и нестандартные шахи.</li><li>Музыка и звуки ходов меняются вместе с интерфейсом.</li><li>Добавлены Хикару ⚡ и Магнус 🧠 с фиксированными игровыми рейтингами 2786 и 2875.</li><li>Победа над каждым в блице 1+0 открывает соответствующую X-версию с настраиваемым рейтингом.</li><li>В экспериментальных функциях доступен движок Lozza NNUE (JavaScript, MIT). <a href="https://github.com/op12no2/lozza" target="_blank" rel="noopener">Исходный код и лицензия</a>.</li></ul></div><div class="changelog-entry"><h4>🎄 Версия 6.5</h4><div class="muted">Праздничные интерфейсы и необычный соперник</div><ul><li>Добавлены обычный, новогодний и хэллоуинский интерфейсы с сохранением выбора.</li><li>Новогодняя тема получила зелёную палитру, падающий снег и праздничные фигуры.</li><li>Хэллоуинская тема получила чёрно-оранжевую палитру, летающих летучих мышей и жуткие фигуры.</li><li>Добавлен Сноуи ☃️ — соперник, нарушающий привычные правила движения фигур.</li></ul></div><div class="changelog-entry"><h4>🚀 Версия 6.0</h4><div class="muted">Новые соперники, секретный персонаж и обновлённая история</div><ul><li>Добавлены Еко, Механический Турок и Дакки.</li><li>Добавлен секретный соперник Китти, открываемый красным флажком внизу страницы.</li><li>Добавлены индивидуальные описания соперников под списком выбора.</li><li>Для Турка каждый матч случайно выбираются стиль и сила; рейтинг скрыт вопросительными знаками.</li><li>Для Дакки установлен рейтинг -25: он сдаётся, как только наступает его очередь.</li><li>Китти показывает рейтинг 1, но использует самый сильный профиль движка.</li><li>История дополнена обзорными записями ранних версий, начиная с 1.0.</li></ul></div>
  <div class="changelog-entry"><h4>🎵 Версия 5.8</h4><div class="muted">Кастомный таймер и фоновая музыка</div><ul><li>Добавлен пользовательский контроль времени: часы, минуты и секунды вводятся вручную.</li><li>Добавлена оригинальная зацикленная мелодия на синтезированном звуке.</li><li>В меню музыка звучит энергичнее, а во время партии автоматически становится спокойнее.</li><li>Добавлен отдельный переключатель фоновой музыки в меню настроек.</li></ul></div>
@@ -765,6 +765,7 @@ let bobHistory=[],bobLastMove=null,bobGameOver=false,bobTimeControl=1,bobTimeSec
 let activeBot='bob',trainerMode=false,adminMode=false,engineRequestId=0;
 let gameMode='classic';
 let onlineMode=false,onlineRoom=null,onlineChannel=null,onlineLastPly=0,onlinePendingPly=null,onlineMovePending=false,onlineStartedRoomId=null,onlineApplyingRemote=false,onlineApplyingFinish=false,onlineFinishSent=false,onlineOpponentName='Соперник';
+let onlineMoveQueue=Promise.resolve(),onlineSyncPromise=null;
 const pieces2d={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'}};
 function setTheme(theme){document.body.dataset.theme=theme;try{localStorage.setItem('kyroxTheme',theme);}catch(e){}}
 function setInterfaceTheme(name){if(!['normal','newyear','halloween'].includes(name))name='normal';document.body.dataset.interface=name;if(window.__kyroxAudioReady)musicStep=0;const fx=$('seasonFx');if(fx){fx.innerHTML='';const count=name==='newyear'?34:name==='halloween'?12:0;for(let i=0;i<count;i++){const el=document.createElement('span');el.className='particle';el.textContent=name==='newyear'?(i%4===0?'❄':'✻'):'🦇';el.style.setProperty('--x',(Math.random()*100)+'%');el.style.setProperty('--size',(name==='newyear'?9+Math.random()*15:17+Math.random()*17)+'px');el.style.setProperty('--opacity',(.35+Math.random()*.55).toFixed(2));el.style.setProperty('--duration',(name==='newyear'?8+Math.random()*12:12+Math.random()*14)+'s');el.style.setProperty('--delay',(-Math.random()*22)+'s');el.style.setProperty('--drift',(Math.random()*100-50)+'px');fx.appendChild(el);}}try{localStorage.setItem('kyroxInterface',name);}catch(e){}}
@@ -1328,7 +1329,7 @@ function onlineStatus(message,isError=false){const el=$('onlineStatus');if(!el)r
 function onlineProfileName(){return accountUser?.user_metadata?.username||accountUser?.email?.split('@')[0]||'Игрок';}
 function openOnlineModal(){ $('menuPop').hidden=true;$('onlineModal').hidden=false;onlineStatus(accountUser?'Готов к созданию или подключению комнаты.':'Сначала войди в аккаунт Bob Chess.',!accountUser); }
 function cleanupOnlineSubscription(){if(onlineChannel&&bobSupabase){try{bobSupabase.removeChannel(onlineChannel);}catch(_){}}onlineChannel=null;}
-function cleanupOnlineSession(){cleanupOnlineSubscription();onlineMode=false;onlineRoom=null;onlineLastPly=0;onlinePendingPly=null;onlineMovePending=false;onlineStartedRoomId=null;onlineApplyingRemote=false;onlineApplyingFinish=false;onlineFinishSent=false;}
+function cleanupOnlineSession(){cleanupOnlineSubscription();onlineMode=false;onlineRoom=null;onlineLastPly=0;onlinePendingPly=null;onlineMovePending=false;onlineStartedRoomId=null;onlineApplyingRemote=false;onlineApplyingFinish=false;onlineFinishSent=false;onlineMoveQueue=Promise.resolve();onlineSyncPromise=null;}
 async function createOnlineRoom(){
  if(!bobSupabase||!accountUser){onlineStatus('Для мультиплеера нужно войти в аккаунт.',true);return;}
  const btn=$('onlineCreate');btn.disabled=true;onlineStatus('Создаём комнату…');
@@ -1362,8 +1363,18 @@ function subscribeOnlineRoom(roomId){
  cleanupOnlineSubscription();
  onlineChannel=bobSupabase.channel('bob-room-'+roomId)
   .on('postgres_changes',{event:'UPDATE',schema:'public',table:'bob_rooms',filter:'id=eq.'+roomId},payload=>handleOnlineRoomUpdate(payload.new))
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'bob_moves',filter:'room_id=eq.'+roomId},()=>{syncOnlineMoves().catch(e=>onlineStatus('Ошибка синхронизации: '+e.message,true));})
-  .subscribe(async status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){$('onlineGameStatus').textContent='Проблема соединения с сервером. Пытаемся восстановить связь…';}if(status==='SUBSCRIBED'){try{const {data,error}=await bobSupabase.from('bob_rooms').select('*').eq('id',roomId).single();if(!error&&data)handleOnlineRoomUpdate(data);}catch(_){}}});
+  // Apply the inserted move from the Realtime payload itself. Do not issue a
+  // second SELECT for the whole move history on every turn.
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'bob_moves',filter:'room_id=eq.'+roomId},payload=>queueOnlineMove(payload.new))
+  .subscribe(async status=>{
+   if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){$('onlineGameStatus').textContent='Проблема соединения с сервером. Пытаемся восстановить связь…';}
+   if(status==='SUBSCRIBED'){
+    try{
+     if(onlineStartedRoomId===roomId){await syncOnlineMoves();}
+     else{const {data,error}=await bobSupabase.from('bob_rooms').select('*').eq('id',roomId).single();if(!error&&data)handleOnlineRoomUpdate(data);}
+    }catch(e){onlineStatus('Не удалось восстановить синхронизацию: '+e.message,true);}
+   }
+  });
 }
 function handleOnlineRoomUpdate(room){
  if(!room||!onlineRoom||room.id!==onlineRoom.id)return;
@@ -1394,29 +1405,62 @@ function startOnlineGame(color){
 async function submitOnlineMove(move){
  if(!onlineMode||!onlineRoom||!accountUser)return;
  const ply=onlineLastPly+1;onlinePendingPly=ply;onlineMovePending=true;$('bobGameState').textContent='Отправляем ход сопернику…';renderBobBoard();
+ const sendStarted=performance.now();
  try{
   const {data,error}=await bobSupabase.rpc('bob_submit_move',{p_room_id:onlineRoom.id,p_expected_ply:ply,p_from:move.from,p_to:move.to,p_promotion:move.promotion||'q',p_san:move.san||''});
   if(error)throw error;
   onlineLastPly=Math.max(onlineLastPly,ply);onlinePendingPly=null;onlineMovePending=false;
-  $('onlineGameStatus').textContent='Комната '+onlineRoom.code+' · ход синхронизирован';renderBobBoard();
+  const serverMs=Math.round(performance.now()-sendStarted);
+  $('onlineGameStatus').textContent='Комната '+onlineRoom.code+' · сервер принял ход ('+serverMs+' мс)';renderBobBoard();
  }catch(e){onlinePendingPly=null;onlineMovePending=false;await rebuildOnlineBoardFromServer();onlineStatus('Ход не принят сервером: '+e.message,true);$('bobGameState').textContent='Ход не отправлен. Проверь соединение и попробуй снова.';}
 }
+async function applyOnlineMoveRow(row){
+ if(!onlineMode||!onlineRoom||!row)return;
+ const ply=Number(row.ply);
+ if(!Number.isInteger(ply)||ply<=onlineLastPly)return;
+ if(ply!==onlineLastPly+1)throw new Error('Обнаружен пропуск в истории ходов.');
+ // Our own move is already applied optimistically on this device. The
+ // Realtime INSERT is only its server acknowledgement.
+ if(row.player_id===accountUser?.id){
+  onlineLastPly=ply;
+  if(onlinePendingPly===ply){onlinePendingPly=null;onlineMovePending=false;}
+  $('bobGameState').textContent=bobGame.turn()===bobSide?'Твой ход.':'Ожидаем ход соперника…';
+  renderBobBoard();
+  return;
+ }
+ const played=bobGame.move({from:row.from_square,to:row.to_square,promotion:row.promotion||'q'});
+ if(!played)throw new Error('Получен недопустимый ход '+row.from_square+'–'+row.to_square+'.');
+ onlineLastPly=ply;bobLastMove=played;playMoveSound(played);renderBobBoard();
+ await afterBobMove(false,played);
+}
+function queueOnlineMove(row){
+ onlineMoveQueue=onlineMoveQueue.then(async()=>{
+  if(!onlineMode||!onlineRoom||!row||Number(row.ply)<=onlineLastPly)return;
+  if(Number(row.ply)>onlineLastPly+1)await syncOnlineMoves();
+  if(Number(row.ply)<=onlineLastPly)return;
+  await applyOnlineMoveRow(row);
+ }).catch(async e=>{
+  onlineStatus('Ошибка синхронизации: '+e.message,true);
+  try{await rebuildOnlineBoardFromServer();}catch(rebuildError){onlineStatus('Не удалось восстановить партию: '+rebuildError.message,true);}
+ });
+ return onlineMoveQueue;
+}
 async function syncOnlineMoves(){
- if(!onlineMode||!onlineRoom||!bobSupabase||onlineApplyingRemote)return;
- const {data,error}=await bobSupabase.from('bob_moves').select('ply,player_id,from_square,to_square,promotion,san').eq('room_id',onlineRoom.id).order('ply',{ascending:true});
- if(error)throw error;
- onlineApplyingRemote=true;
- try{
-  for(const row of (data||[])){
-   if(row.ply<=onlineLastPly)continue;
-   if(row.player_id===accountUser?.id&&row.ply===onlinePendingPly){onlineLastPly=row.ply;onlinePendingPly=null;continue;}
-   if(row.ply!==onlineLastPly+1)throw new Error('Обнаружен пропуск в истории ходов.');
-   const played=bobGame.move({from:row.from_square,to:row.to_square,promotion:row.promotion||'q'});
-   if(!played)throw new Error('Получен недопустимый ход '+row.from_square+'–'+row.to_square+'.');
-   onlineLastPly=row.ply;bobLastMove=played;playMoveSound(played);renderBobBoard();
-   await afterBobMove(false);
-  }
- }finally{onlineApplyingRemote=false;}
+ if(!onlineMode||!onlineRoom||!bobSupabase)return;
+ if(onlineSyncPromise)return onlineSyncPromise;
+ if(onlineApplyingRemote)return;
+ onlineSyncPromise=(async()=>{
+  onlineApplyingRemote=true;
+  try{
+   // Fetch only moves not yet applied locally, not the complete game history.
+   const {data,error}=await bobSupabase.from('bob_moves')
+    .select('ply,player_id,from_square,to_square,promotion,san')
+    .eq('room_id',onlineRoom.id).gt('ply',onlineLastPly).order('ply',{ascending:true});
+   if(error)throw error;
+   for(const row of (data||[]))await applyOnlineMoveRow(row);
+  }finally{onlineApplyingRemote=false;}
+ })();
+ try{return await onlineSyncPromise;}finally{onlineSyncPromise=null;}
 }
 async function rebuildOnlineBoardFromServer(){
  if(!onlineRoom||!bobSupabase)return;
