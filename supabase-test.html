@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bob Chess — Account Test</title>
+  <style>
+    body {
+      background: #171717;
+      color: white;
+      font-family: Arial, sans-serif;
+      max-width: 450px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 15px;
+    }
+
+    input { background: #303030; color: white; }
+    button { background: #3b82f6; color: white; cursor: pointer; }
+    button:hover { background: #2563eb; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .section { margin-top: 25px; }
+  </style>
+</head>
+<body>
+
+  <h1>♟️ Bob Chess</h1>
+  <p>Account System Test</p>
+
+  <div class="section">
+    <h2>Регистрация</h2>
+    <input id="regUsername" placeholder="Никнейм">
+    <input id="regEmail" type="email" placeholder="Email">
+    <input id="regPassword" type="password" placeholder="Пароль">
+    <button id="register">Зарегистрироваться</button>
+  </div>
+
+  <div class="section">
+    <h2>Вход</h2>
+    <input id="loginEmail" type="email" placeholder="Email">
+    <input id="loginPassword" type="password" placeholder="Пароль">
+    <button id="login">Войти</button>
+  </div>
+
+  <div class="section">
+    <h2>Аккаунт</h2>
+    <button id="profile">Мой профиль</button>
+    <button id="logout">Выйти</button>
+  </div>
+
+  <div class="section">
+    <h2>Результат</h2>
+    <pre id="result">Ожидание подключения...</pre>
+  </div>
+
+  <script type="module">
+    import { createClient } from
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+    const SUPABASE_URL = 'https://wsudszemylxowjeztqgq.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_U6w7ku4HAPU3tWtzR3zeNg_h0CbgWmc';
+
+    const supabase = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const result = document.getElementById('result');
+
+    function show(message) {
+      result.textContent = message;
+    }
+
+    document.getElementById('register').onclick = async () => {
+      const username = document.getElementById('regUsername').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const password = document.getElementById('regPassword').value;
+
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+        return show('Никнейм: 3–20 символов, латиница, цифры и _.');
+      }
+
+      if (!email || password.length < 8) {
+        return show('Проверь email и пароль (минимум 8 символов).');
+      }
+
+      show('Регистрация...');
+
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { username },
+          emailRedirectTo:
+            'https://ddontdeletemepls-sys.github.io/Chess-Profile-Analyzer/'
+        }
+      });
+
+      if (error) return show('Ошибка: ' + error.message);
+
+      show(data.session
+        ? 'Аккаунт создан! Ты вошёл.'
+        : 'Аккаунт создан! Проверь почту и подтверди email.');
+    };
+
+    document.getElementById('login').onclick = async () => {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      show('Вход...');
+
+      const { data, error } =
+        await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+
+      if (error) return show('Ошибка входа: ' + error.message);
+
+      show('Добро пожаловать! ID: ' + data.user.id);
+    };
+
+    document.getElementById('profile').onclick = async () => {
+      const { data: { user }, error: authError } =
+        await supabase.auth.getUser();
+
+      if (authError || !user) {
+        return show('Сначала войди в аккаунт.');
+      }
+
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('username, rating, wins, losses, draws, created_at')
+        .eq('id', user.id)
+        .single();
+
+      if (error) return show('Ошибка профиля: ' + error.message);
+      show(JSON.stringify(data, null, 2));
+    };
+
+    document.getElementById('logout').onclick = async () => {
+      const { error } = await supabase.auth.signOut();
+
+      show(error ? error.message : 'Ты вышел из аккаунта.');
+    };
+
+    const { data: { session } } =
+      await supabase.auth.getSession();
+
+    show(session
+      ? 'Сессия восстановлена! ID: ' + session.user.id
+      : 'Подключение готово! Можешь зарегистрироваться.');
+  </script>
+
+</body>
+</html>
